@@ -171,3 +171,42 @@ body.habitat-home .care-panel,body.habitat-home .home-right,body.habitat-home .s
  body.habitat-home .mobile-nav{bottom:0;width:100%;border-radius:20px 20px 0 0}
 }
 @media(max-width:700px){body.habitat-home .account-btn{display:flex;border:0;padding:0}body.habitat-home .account-btn .avatar{display:grid;width:30px;height:30px;font-size:18px}}
+
+/* Compact game shell matching the supplied habitat template proportions. */
+body:not(.runner-mode){min-height:100dvh;background-color:#f2efe9;background-image:radial-gradient(#e3ddd2 1px,transparent 1px);background-size:36px 36px}
+body:not(.runner-mode) #app{display:flex;flex-direction:column;width:min(560px,calc(100% - 24px));max-width:560px;height:min(92dvh,820px);min-height:0;margin:4dvh auto;border:6px solid #fffaf0;border-radius:36px;overflow:hidden;padding:0;background:#f2efe5;box-shadow:0 24px 60px -15px #315d4640}
+body:not(.runner-mode) .topbar{flex:0 0 auto;min-height:57px;padding:7px 12px;border-radius:0;background:#d9ebde}
+body:not(.runner-mode) .layout{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:#b7c5ae transparent}
+body:not(.runner-mode) .mobile-nav,body.habitat-home .mobile-nav{position:relative;inset:auto;left:auto;bottom:auto;transform:none;flex:0 0 auto;width:100%;border:0;border-top:1px solid #d4dfc9;border-radius:18px;background:#fffdf2;padding:5px 7px;box-shadow:0 -3px 12px #315d4618}
+body:not(.runner-mode) .mobile-nav button{min-height:46px;padding:5px 2px;gap:3px;border-radius:15px}
+body:not(.runner-mode) .mobile-nav button span{font-size:20px}
+body:not(.runner-mode) .mobile-nav button small{font-size:10px}
+body.habitat-home #app{width:min(560px,calc(100% - 24px));height:min(92dvh,820px);min-height:0;margin:4dvh auto;padding:0;border:6px solid #fffaf0;border-radius:36px;overflow:hidden}
+body.habitat-home .layout main{padding:0}
+body.habitat-home .scene{height:clamp(265px,42dvh,400px);border-radius:0}
+body.habitat-home .pet-center{top:12%;height:73%}
+body.habitat-home .pet-click{transform:scale(1)}
+body.habitat-home .habitat-card{border-radius:0}
+body.habitat-home .home-grid,body.habitat-home .home-left,body.habitat-home .home-right{gap:9px}
+body.habitat-home .home-right .status{order:0}
+body.habitat-home .weather-source{font-size:10px;padding:7px 12px 0}
+body.habitat-home .pet-meta{padding:9px 12px 2px}
+body.habitat-home .level-box{padding:0 12px 10px}
+body.habitat-home .care-panel,body.habitat-home .home-right,body.habitat-home .seedwind-banner,body.habitat-home .minigame-banner{margin:0 9px}
+body.habitat-home .care-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+body.habitat-home .care-action{padding:7px 2px;min-width:0}
+body.habitat-home .care-action small{font-size:8px}
+body.habitat-home .seedwind-banner{grid-template-columns:110px minmax(0,1fr);padding:12px;gap:12px}
+body.habitat-home .seedwind-banner-art{min-height:90px}
+body.habitat-home .seedwind-banner h2{font-size:22px}
+body.habitat-home .hud-needs{gap:5px;padding:5px 8px}
+body.habitat-home .need-ring{width:30px;height:30px}
+body.habitat-home .need-ring i{width:24px;height:24px;font-size:14px}
+body.habitat-home .hud-level{width:32px;height:32px}
+body.habitat-home .hud-pet{padding:3px 8px 3px 3px}
+body.habitat-home .hud-pet small{font-size:9px}
+@media(max-width:600px){
+ body:not(.runner-mode) #app,body.habitat-home #app{width:100%;height:100dvh;min-height:0;margin:0;border:0;border-radius:0}
+ body.habitat-home .scene{height:clamp(240px,43dvh,400px)}
+ body.habitat-home .care-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
