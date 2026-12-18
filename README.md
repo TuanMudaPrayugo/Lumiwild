@@ -38,14 +38,14 @@ All four regular arena expeditions are playable from level 1, including at low e
 
 Cloud sync is optional. Nearby encounters are opt-in coarse-area invitations and accepted virtual play dates, not live GPS tracking. The shared Rune Relay game supports turn-based two-player play with a short polling interval; solo mode also earns server-verified stars. No competitive leaderboard or validated local XP. Real-world weather uses Open-Meteo model estimates with permission; otherwise device time and a fictional sky are used.
 
-## Version 3.1: Seedwind Courier
+## Version 3.2: Seedwind Courier
 
 A separate original endless restoration runner. Enter from Habitat or Ekspedisi:
-- Move freely across a winding magical woodland trail. No fixed lane layout or chase.
+- Travel across three clearly defined routes through the original winding magical woodland; a single swipe switches one route. No chase.
 - Gather three light seeds, then pass through a sanctuary ring while grounded to restore a garden. Each three restored gardens replenishes one protective heart (maximum three).
-- Use A/D or left/right arrows to steer, Space/up to jump and hold to glide. On mobile, hold the on-screen direction/jump buttons or drag on the arena.
+- Swipe left or right to switch paths, up to jump, down to slide under low branches. Desktop: arrows or WASD (Space also jumps), mouse swipes, or optional on-screen controls. Full viewport play immediately hides the surrounding site UI; the fullscreen icon optionally hides browser chrome.
 - Wind boosts, moving procedural scenery, four habitats revealed by restoration, speed that increases with distance, pause/resume, fullscreen, personal records, XP/coins/actual garden seeds awarded only after completion and claim.
-- The score and regular economy are client-side; the game is not a competitive server-verified leaderboard. Cloud sync uses existing save state; no new migration. No third-party game artwork, names, levels, audio or characters are used.
+- The score and regular economy are client-side; the game is not a competitive server-verified leaderboard. Cloud sync uses existing save state; no database migration. Existing active runner sessions migrate to the new gesture layout while preserving progress. No third-party game artwork, names, levels, audio or characters are used.
 
 ## Version 3: living world
 

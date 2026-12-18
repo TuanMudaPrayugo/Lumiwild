@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createRunner,stepRunner,runnerSpeed,runnerBiome,finishRunner,runnerReward,runnerScore,RUNNER_LOOKAHEAD} from '../src/game/seedwind.js';
+import {createRunner,stepRunner,runnerSwipe,runnerCommand,upgradeRunner,RUNNER_LANES,runnerSpeed,runnerBiome,finishRunner,runnerReward,runnerScore,RUNNER_LOOKAHEAD} from '../src/game/seedwind.js';
 import {fresh,action,level,validSave} from '../src/engine.js';
 const now=Date.parse('2026-12-18T07:00:00Z');
-function simulate(r,predicate,control=()=>({steer:0,jump:false}),max=3000){
+function simulate(r,predicate,control=()=>({commands:[]}),max=3000){
  for(let i=0;i<max&&!predicate(r)&&!r.done;i++)stepRunner(r,control(r),.05);
  assert(predicate(r),JSON.stringify({distance:r.distance,lives:r.lives,groves:r.groves,carried:r.carried}));
 }
@@ -12,19 +12,31 @@ test('tutorial starter seeds and actual restoration: walking forward collects an
  simulate(r,s=>s.distance>=44);
  assert.equal(r.collected,3);assert.equal(r.groves,1);assert.equal(r.carried,0);assert.equal(r.lives,3);assert(r.boost>0);assert(runnerScore(r)>r.distance);
 });
-test('free steering is continuous, bounded, and brakes when released',()=>{
- const r=createRunner(42,now);for(let i=0;i<8;i++)stepRunner(r,{steer:.4},.05);
- assert(r.x>0&&r.x<.6);for(let i=0;i<60;i++)stepRunner(r,{steer:-1},.05);
- assert(r.x>=-.86&&r.x<-.7); const before=r.x;stepRunner(r,{steer:0},.05);assert(r.x>=-.86);assert(before>=-.86);
+test('swipe recognises four directions, ignores taps and uses dominant axis',()=>{
+ assert.equal(runnerSwipe(6,8,390),null);assert.equal(runnerSwipe(-55,8,390),'left');assert.equal(runnerSwipe(54,-12,390),'right');assert.equal(runnerSwipe(8,-65,390),'jump');assert.equal(runnerSwipe(6,70,390),'slide');assert.equal(runnerSwipe(100,15,1440),'right');
 });
-test('jump clears root; stationary pet collides, invulnerability prevents repeated hits',()=>{
- const r=createRunner(4,now); r.objects=[{at:3,x:0,kind:'root',width:.3}];simulate(r,s=>s.distance>=3.2,()=>({jump:true}));assert.equal(r.lives,3);assert(r.height>.45);
- const r2=createRunner(4,now);r2.objects=[{at:1,x:0,kind:'root',width:.3},{at:1.4,x:0,kind:'root',width:.3}];simulate(r2,s=>s.distance>=2);assert.equal(r2.lives,2);assert(r2.invulnerable>0);
+test('a single command snaps smoothly, stays in lane after release, and clamps edges',()=>{
+ const r=createRunner(42,now);stepRunner(r,{commands:['right']},.05);assert.equal(r.lane,2);assert(r.x>0&&r.x<.66);
+ for(let i=0;i<20;i++)stepRunner(r,{},.05);assert.equal(r.x,RUNNER_LANES[2]);stepRunner(r,{commands:['right']},.05);assert.equal(r.lane,2);
+ stepRunner(r,{commands:['left','left']},.05);for(let i=0;i<20;i++)stepRunner(r,{},.05);assert.equal(r.lane,0);assert.equal(r.x,-.66);
+ stepRunner(r,{commands:['left']},.05);assert.equal(r.lane,0);
 });
-test('hold jump to glide; recharge on landing and wind',()=>{
- const r=createRunner(7,now);r.objects=[];for(let i=0;i<16;i++)stepRunner(r,{jump:true},.05);assert(r.height>0);assert(r.glide<1);
- for(let i=0;i<60;i++)stepRunner(r,{jump:false},.05);assert.equal(r.height,0);assert(r.glide>.9);
- r.glide=.1;r.objects=[{kind:'wind',at:r.distance+.5,x:r.x}];stepRunner(r,{steer:0},.1);assert.equal(r.glide,1);assert(r.boost>0);
+test('single swipe jump clears root; stationary pet collides and receives invulnerability',()=>{
+ const r=createRunner(4,now);r.objects=[{at:3,x:0,kind:'root',width:.23}];runnerCommand(r,'jump');simulate(r,s=>s.distance>=3.2);assert.equal(r.lives,3);assert(r.height>.38);
+ const r2=createRunner(4,now);r2.objects=[{at:1,x:0,kind:'root',width:.23},{at:1.4,x:0,kind:'root',width:.23}];simulate(r2,s=>s.distance>=2);assert.equal(r2.lives,2);assert(r2.invulnerable>0);
+});
+test('down swipe slides under a branch; jump cannot clear a low canopy',()=>{
+ const r=createRunner(12,now);r.objects=[{at:4,x:0,kind:'branch',width:.23}];runnerCommand(r,'slide');simulate(r,s=>s.distance>=5);assert.equal(r.lives,3);assert(r.slide>0);
+ const r2=createRunner(12,now);r2.objects=[{at:4,x:0,kind:'branch',width:.23}];runnerCommand(r2,'jump');simulate(r2,s=>s.distance>=5);assert.equal(r2.lives,2);
+});
+test('jump automatically glides, landing recharges wind and swipe down cancels flight',()=>{
+ const r=createRunner(7,now);r.objects=[];runnerCommand(r,'jump');for(let i=0;i<14;i++)stepRunner(r,{},.05);assert(r.height>0);assert(r.glide<1);
+ runnerCommand(r,'slide');assert.equal(r.height,0);assert(r.slide>0);
+ for(let i=0;i<60;i++)stepRunner(r,{},.05);assert.equal(r.slide,0);assert(r.glide>.9);
+ r.glide=.1;r.objects=[{kind:'wind',at:r.distance+.5,x:r.x}];stepRunner(r,{},.1);assert.equal(r.glide,1);assert(r.boost>0);
+});
+test('legacy active save upgrades without losing earned rewards or distance',()=>{
+ const r=createRunner(1,now);r.version=1;delete r.lane;delete r.slide;r.x=.48;r.distance=123;r.collected=18;r.groves=4;r.objects=[{at:130,x:-.48,kind:'seed'}];upgradeRunner(r);assert.equal(r.version,2);assert.equal(r.lane,2);assert.equal(r.x,.66);assert.equal(r.objects[0].x,-.66);assert.equal(r.groves,4);assert.equal(r.collected,18);assert.equal(r.distance,123);
 });
 test('restoring successive groves changes the biome and replenishes protection',()=>{
  const r=createRunner(77,now);r.distance=0;r.lives=1;r.carried=9;r.objects=[1,2,3].map(at=>({kind:'grove',at,x:0,width:.38}));
@@ -32,7 +44,7 @@ test('restoring successive groves changes the biome and replenishes protection',
 });
 test('endless generator remains bounded; speed increases with distance; pause freezes time',()=>{
  const r=createRunner(5,now);r.paused=true;stepRunner(r,{steer:1,jump:true},.1);assert.equal(r.distance,0);
- r.paused=false;const speed=runnerSpeed(r);for(let i=0;i<10000&&!r.done;i++){if(r.lives<=1)r.lives=3;stepRunner(r,{steer:Math.sin(i*.04),jump:i%40<16},.05);}
+ r.paused=false;const speed=runnerSpeed(r);for(let i=0;i<10000&&!r.done;i++){if(r.lives<=1)r.lives=3;stepRunner(r,{commands:i%18===0?[['left','right','jump','slide'][Math.floor(i/18)%4]]:[]},.05);}
  assert(r.distance>1000);assert(runnerSpeed(r)>speed);assert(r.objects.length<50);assert(r.nextBlock>=r.distance+RUNNER_LOOKAHEAD);assert(r.objects.every(o=>Number.isFinite(o.at)));
 });
 test('reward is capped, zero without collected seeds, and single claim preserves legacy save',()=>{
@@ -42,4 +54,4 @@ test('reward is capped, zero without collected seeds, and single claim preserves
  const empty=createRunner(1,now);finishRunner(empty);assert.deepEqual(runnerReward(empty),{xp:0,coins:0,seeds:0});
  const large=createRunner(1,now);large.collected=10000;large.distance=100000;large.groves=500;finishRunner(large);assert.deepEqual(runnerReward(large),{xp:180,coins:130,seeds:8});
 });
-test('serialized runner session resumes identical physics',()=>{const r=createRunner(15,now);for(let i=0;i<20;i++)stepRunner(r,{steer:-.2},.05);const copy=JSON.parse(JSON.stringify(r));stepRunner(r,{steer:1,jump:true},.05);stepRunner(copy,{steer:1,jump:true},.05);assert.deepEqual(copy,r);});
+test('serialized runner session resumes identical physics',()=>{const r=createRunner(15,now);for(let i=0;i<20;i++)stepRunner(r,{commands:i===0?['left']:[]},.05);const copy=JSON.parse(JSON.stringify(r));stepRunner(r,{commands:['right','jump']},.05);stepRunner(copy,{commands:['right','jump']},.05);assert.deepEqual(copy,r);});
