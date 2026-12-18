@@ -77,8 +77,8 @@ export function createGameCenter({render,isHere,getUser,getPet,account,goGames,g
    '<h3>Meja UNO</h3>'+(unoRooms.filter(t=>!t.incoming).map(t=>'<div class="social-entry"><b>'+esc(t.name)+' · '+esc(t.status==='waiting'?'Menunggu':t.status==='finished'?'Selesai':'Bermain')+'</b>'+btn('unoOpen','Buka meja','data-id="'+esc(t.id)+'"')+'</div>').join('')||'<p>Belum ada meja UNO.</p>')+
    '<h3>Meja kamu</h3>'+(saved.length?saved.map(t=>'<div class="social-entry"><div><b>'+gameName(t.game)+' · '+esc(t.name)+'</b><small>'+(t.status==='waiting'?'Menunggu pemain':'Sedang bermain')+'</small></div>'+btn('open','Buka meja','data-id="'+esc(t.id)+'"')+'</div>').join(''):'<p>Belum ada meja aktif.</p>')+'</section>';
  }
- function choose(game){return '<section class="panel center-setup"><h2>'+game.toUpperCase()+'</h2><p>Pilih cara bermain.</p><div class="center-row">'+(game==='uno'?btn('unoSetup','👥 Undang 1–5 teman'):btn('queue','🌐 Cari pemain online')+btn('social','👥 Undang teman'))+'</div>'+
- '<h3>Lawan komputer · pilih level</h3><div class="center-row">'+['easy','medium','hard'].map((l,i)=>btn('bot',['Mudah','Sedang','Sulit'][i],'data-level="'+l+'"')).join('')+'</div><p>Level berlaku untuk lawan komputer. Meja online mengikuti kemampuan pemain.</p>'+btn('back','Kembali')+'</section>';
+ function choose(game){return '<section class="panel center-setup"><h2>'+game.toUpperCase()+'</h2><p>Pilih cara bermain.</p><div class="center-row">'+(game==='uno'?btn('unoPvp','🌐 Lawan pemain online')+btn('unoSetup','👥 Undang 1–5 teman'):btn('queue','🌐 Cari pemain online')+btn('social','👥 Undang teman'))+'</div>'+
+ '<h3>Lawan komputer · pilih level</h3><div class="center-row">'+['easy','medium','hard'].map((l,i)=>btn('bot',['Mudah','Sedang','Sulit'][i],'data-level="'+l+'"')).join('')+'</div><p>Pilih level untuk komputer atau cari pemain online dengan level yang sama.</p>'+btn('back','Kembali')+'</section>';
  }
  function tableView(){
   const s=online||local?.state;if(!s)return '';
@@ -119,6 +119,7 @@ export function createGameCenter({render,isHere,getUser,getPet,account,goGames,g
   const notice=error?'<p class="center-error" role="status">'+esc(error)+'</p>':'';
   if(page==='friends')return head+notice+lobby();
   const tabs=(online||local||unoRoom?'<div class="center-row">'+(online||local?btn('continue','Lanjutkan meja'):'')+(unoRoom?btn('unoReturn','Lanjutkan UNO'):'')+'</div>':'')+'<div class="center-tabs">'+[['arcade','Adventure League'],['cards','UNO & Domino'],['social','Teman']].map(([id,n])=>btn('tab',n,'data-tab-id="'+id+'" '+(tab===id?'aria-current="page"':''))).join('')+'</div>';
+  if(tab==='unoPvp')return head+notice+unoPvpView();
   if(tab==='unoSetup'||tab==='unoMore')return head+notice+unoSetupView();
   if(tab==='unoRoom')return unoRoomView();
   if(tab==='table')return head+notice+tableView();
@@ -131,6 +132,12 @@ export function createGameCenter({render,isHere,getUser,getPet,account,goGames,g
    '<article class="catalog-card"><div class="catalog-art catalog-'+g.id+'"><span aria-hidden="true">'+g.icon+'</span></div><div class="catalog-info"><small>'+esc(g.kind)+'</small><h2>'+esc(g.name)+'</h2><p>'+esc(g.desc)+'</p>'+
    (g.page?'<button class="primary" data-page="'+g.page+'">'+esc(g.action||'Mainkan')+' →</button>':g.zone?'<button class="primary" data-type="explore" data-arg="'+g.zone+'">Mainkan →</button>':btn('extra','Mainkan →','data-game="'+g.id+'"'))+'</div></article>').join('')+'</div>';
  }
+ const unoLevels=[['easy','Mudah',90],['medium','Sedang',60],['hard','Sulit',30]];
+ function unoPvpView(){
+  if(!profile)return '<section class="panel"><p>Menyiapkan profil pemain…</p>'+btn('unoPvpBack','Kembali')+'</section>';
+  return '<section class="panel center-setup"><h2>UNO · Lawan pemain online</h2><p>Pilih level sebelum mencari lawan. Kamu akan dipasangkan dengan satu pemain yang memilih level yang sama. Level mengatur batas waktu setiap giliran untuk keduanya.</p>'+
+   '<div class="uno-friend-list">'+unoLevels.map(([id,name,seconds])=>'<div class="social-entry"><div><b>'+name+'</b><small>'+seconds+' detik per giliran</small></div>'+btn('unoSearch','Cari lawan','data-level="'+id+'"')+'</div>').join('')+'</div>'+btn('unoPvpBack','Kembali')+'</section>';
+ }
  function unoSetupView(){
   if(!getUser())return lobby();
   if(!profile)return '<section class="panel"><p>Memuat teman…</p></section>';
@@ -142,6 +149,7 @@ export function createGameCenter({render,isHere,getUser,getPet,account,goGames,g
  function unoRoomView(){
   const r=unoRoom;if(!r)return '';
   if(r.status==='closed')return '<section class="panel"><h2>Ruang ditutup</h2>'+btn('unoBack','Kembali')+'</section>';
+  if(r.status==='waiting'&&r.visibility==='public')return '<section class="panel uno-lobby"><h2>Mencari lawan online…</h2><p>Level '+esc(unoLevels.find(l=>l[0]===r.level)?.[1]||r.level)+' · '+r.seconds+' detik per giliran. Permainan dimulai otomatis saat pemain lain bergabung.</p><div role="status">Menunggu pemain kedua</div>'+btn('unoClose','Batalkan pencarian')+'</section>';
   if(r.status==='waiting')return '<section class="panel uno-lobby"><h2>Ruang tunggu UNO</h2><p>'+r.members.length+'/6 pemain bergabung.</p>'+
    '<div class="uno-friend-list">'+r.members.map(m=>'<div>🐾 '+esc(m.name)+' · Bergabung</div>').join('')+r.invited.filter(m=>m.status==='pending').map(m=>'<div>◷ '+esc(m.name)+' · Menunggu</div>').join('')+'</div>'+
    '<div class="center-row">'+(r.host?btn('unoStart','▶ Mulai permainan',r.members.length<2?'disabled':'')+btn('unoMore','＋ Undang teman lagi',r.invited.length>=5?'disabled':'')+btn('unoClose','Tutup ruang'):btn('unoLeave','Keluar ruang')+btn('unoBack','Kembali'))+'</div></section>';
@@ -149,7 +157,7 @@ export function createGameCenter({render,isHere,getUser,getPet,account,goGames,g
   const pseudo={game:'uno',hands,turn:r.turn,discard:r.top?[r.top]:[],color:r.color,drawn:r.drawn,winner:r.winner};
   const done=r.status==='finished',turn=r.turn===r.seat&&!done&&!unoOffline,legal=turn?moves(pseudo,r.seat):[];
   const winner=r.winner>=0?r.members[r.winner]?.name:null;
-  return '<section class="card-table game-table-uno multiplayer-uno"><div class="table-heading"><div><small>UNO ONLINE · '+r.members.length+' PEMAIN</small><h2>UNO</h2></div>'+btn('unoBack','Kembali')+'</div>'+
+  return '<section class="card-table game-table-uno multiplayer-uno"><div class="table-heading"><div><small>UNO ONLINE · '+r.members.length+' PEMAIN'+(r.visibility==='public'?' · '+esc(unoLevels.find(l=>l[0]===r.level)?.[1]||r.level):'')+'</small><h2>UNO</h2></div>'+btn('unoBack','Kembali')+'</div>'+
    '<div class="uno-players">'+r.members.map((m,i)=>'<div class="uno-player '+(!done&&r.turn===i?'current':'')+'"><b>'+esc(m.name)+(i===r.seat?' (Kamu)':'')+'</b><small>'+m.count+' kartu</small></div>').join('')+'</div>'+
    (unoOffline?'<p class="uno-offline" role="status">Koneksi terputus. Meja tersimpan, mencoba menyambung kembali…</p>':'')+
    (!done?'<div class="uno-clock" role="timer">◷ <b data-uno-clock>'+secondsLeft(r)+'</b> dtk</div>':'')+
@@ -251,6 +259,9 @@ export function createGameCenter({render,isHere,getUser,getPet,account,goGames,g
    case 'clearInvite':inviteGame=null;refresh();return;
    case 'declineGame':request('close',{id:b.dataset.id});return;
    case 'invite':if(b.dataset.game==='uno'){unoInviteCodes=[b.dataset.code];tab='unoSetup';setup=null;goGames();refresh();ensure();return;}request('invite',{game:b.dataset.game,code:b.dataset.code},'table');return;
+   case 'unoPvp':if(!getUser()){account();return;}tab='unoPvp';setup=null;ensure();refresh();return;
+   case 'unoPvpBack':tab='cards';refresh();return;
+   case 'unoSearch':unoAction('matchmake',{level:b.dataset.level});return;
    case 'unoSetup':if(!getUser()){account();return;}unoInviteCodes=[];tab='unoSetup';setup=null;ensure();refresh();return;
    case 'unoJoin':unoAction('join',{id:b.dataset.id});return;
    case 'unoDecline':unoAction('decline',{id:b.dataset.id});return;

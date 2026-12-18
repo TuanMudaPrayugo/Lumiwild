@@ -120,3 +120,7 @@ Invite up to five accepted friends to a room for 2–6 players. Invitees receive
 
 ### UNO reconnect and timed rounds
 Online UNO rooms restore after sign-in on the same browser. Hosts select a 30–120 second turn limit. When a turn expires, the server plays one turn for that seat on the next room poll. Players can vote for a rematch after a result. A new deal starts when everyone votes. Card actions and timeouts appear on the table.
+
+### Public UNO matches
+
+Open Game Center → UNO & Domino → UNO → Lawan pemain online. Choose Mudah, Sedang or Sulit to match with a real player searching at the same level. The levels give both players 90, 60 or 30 seconds per turn. Searching can be cancelled and expires after five minutes. Computer difficulty and friend invitations remain available separately. See `docs/SETUP_SUPABASE.md` for the migration.

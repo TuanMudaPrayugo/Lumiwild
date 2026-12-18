@@ -60,3 +60,7 @@ Run `supabase/uno_multiplayer.sql` after `cards_social.sql` for a new installati
 ### Timers, reconnect and rematch
 
 Run `supabase/uno_reconnect_timer.sql` once after `uno_multiplayer.sql`. It adds server-owned deadlines, timeout moves and unanimous rematch voting. Timeouts are processed when a client polls the room. Reconnect uses the room ID saved in the same browser and the authenticated account.
+
+### Public UNO matchmaking
+
+Run `supabase/uno_pvp_levels.sql` once after `uno_reconnect_timer.sql`. Public matches pair two authenticated players who selected the same level. Easy, medium and hard allow 90, 60 and 30 seconds per turn respectively. Waiting searches expire after five minutes. Friend rooms remain separate.
