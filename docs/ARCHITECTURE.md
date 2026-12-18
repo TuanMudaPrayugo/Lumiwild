@@ -12,3 +12,7 @@ Lumiwild is a Vite browser app with optional Supabase Auth and PostgreSQL. All g
 ## Roadmap
 
 Full shared-world multiplayer, deeper pet personality diversity, accessibility and localization, cosmetics, and server-validated core economy. Review provider limits, privacy, moderation, and abuse prevention before public multiplayer growth.
+
+## Seedwind Courier (v3.1)
+
+Original endless forest restoration game. Pure runner physics, deterministic procedural object generation, free steering, jump/glide, collectible seeds and garden restoration. The perspective canvas renderer has no authority over collisions or rewards. Runner sessions and personal records extend the optional schema-1 save fields; bounded object generation keeps data small. Claims are single-use within the save, and XP/coins/seed rewards are capped per round. This is casual client-side progression, not an anti-cheat-certified competitive mode. The session is paused off-screen and on tab blur.

@@ -30,6 +30,16 @@ for(const name of ['Gua Berkilau','Danau Bulan','Pulau Awan']){
  page.once('dialog',dialog=>dialog.accept());
  await page.getByRole('button',{name:'Pulang',exact:true}).click();
 }
+await page.getByRole('button',{name:'Jelajahi Seedwind →'}).click();
+await page.getByRole('button',{name:'Mulai lari',exact:true}).click();
+await page.locator('#seedwind-canvas').waitFor();
+await page.waitForFunction(()=>Number(document.querySelector('[data-run-groves]')?.textContent)>=1,{},{timeout:18000});
+await page.getByRole('button',{name:'Jeda',exact:true}).click();
+await page.getByRole('heading',{name:'Jeda perjalanan'}).waitFor();
+await page.getByRole('button',{name:'Lanjutkan lari'}).click();
+await page.getByRole('button',{name:'Pulang',exact:true}).click();
+await page.getByRole('button',{name:'Klaim hadiah & kembali'}).click();
+await page.getByRole('button',{name:'Mulai lari',exact:true}).waitFor();
 await page.locator('.sidebar [data-page="workshop"]').click();
 await page.getByRole('button',{name:'Toko',exact:true}).click();
 await page.getByRole('button',{name:'Beli · ✦ 6',exact:true}).click();

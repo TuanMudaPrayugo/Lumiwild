@@ -34,9 +34,18 @@ Never put service-role keys, database passwords, OAuth client secrets or SMTP cr
 | Moonlake Swim | Swim after moving fish while avoiding whirlpools. |
 | Cloud Flight | Fly through the moving clouds and collect stars while avoiding storms. |
 
-All four are playable from level 1, including at low energy or while sleeping (starting wakes your pet). Use WASD/arrows, hold the direction buttons, or touch/drag the arena; the timer waits until the first movement. Existing unfinished v2 expeditions can be switched to the new arena; higher levels unlock higher difficulty tiers. Finished expeditions reward XP, coins and materials according to score. Care, walking, talking, training, sleeping, gardening, crafting, quests, and pet evolution are also available.
+All four regular arena expeditions are playable from level 1, including at low energy or while sleeping (starting wakes your pet). Use WASD/arrows, hold the direction buttons, or touch/drag the arena; the timer waits until the first movement. Existing unfinished v2 expeditions can be switched to the new arena; higher levels unlock higher difficulty tiers. Finished expeditions reward XP, coins and materials according to score. Care, walking, talking, training, sleeping, gardening, crafting, quests, and pet evolution are also available.
 
 Cloud sync is optional. Nearby encounters are opt-in coarse-area invitations and accepted virtual play dates, not live GPS tracking. The shared Rune Relay game supports turn-based two-player play with a short polling interval; solo mode also earns server-verified stars. No competitive leaderboard or validated local XP. Real-world weather uses Open-Meteo model estimates with permission; otherwise device time and a fictional sky are used.
+
+## Version 3.1: Seedwind Courier
+
+A separate original endless restoration runner. Enter from Habitat or Ekspedisi:
+- Move freely across a winding magical woodland trail. No fixed lane layout or chase.
+- Gather three light seeds, then pass through a sanctuary ring while grounded to restore a garden. Each three restored gardens replenishes one protective heart (maximum three).
+- Use A/D or left/right arrows to steer, Space/up to jump and hold to glide. On mobile, hold the on-screen direction/jump buttons or drag on the arena.
+- Wind boosts, moving procedural scenery, four habitats revealed by restoration, speed that increases with distance, pause/resume, fullscreen, personal records, XP/coins/actual garden seeds awarded only after completion and claim.
+- The score and regular economy are client-side; the game is not a competitive server-verified leaderboard. Cloud sync uses existing save state; no new migration. No third-party game artwork, names, levels, audio or characters are used.
 
 ## Version 3: living world
 
@@ -60,7 +69,7 @@ For browser smoke tests, install Playwright Chromium (`npx playwright install ch
 src/
   main.js              Application views and actions
   engine.js            Pet simulation, inventory, progression
-  game/adventure.js    Independent expedition game state
+  game/adventure.js    Independent expedition game state\n  game/seedwind.js     Endless runner simulation and rewards\n  ui/seedwindView.js   Original procedural perspective renderer
   services/            Weather and nearby RPC integrations
   ui/                  Expedition and nearby views
   cloud.js             Optional Supabase browser client
