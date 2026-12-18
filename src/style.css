@@ -135,3 +135,38 @@ body:not(.runner-mode) .home-right .status .stat-label b{margin:0}
  body:not(.runner-mode) .mobile-nav{padding-bottom:max(7px,env(safe-area-inset-bottom))}
  body:not(.runner-mode) .page-heading p{display:none}
 }
+
+/* Habitat is the primary game stage. */
+body.habitat-home #app{max-width:840px;min-height:0;margin:3dvh auto;padding-bottom:80px;background:#f8f2e4;border:6px solid #fff9e9;border-radius:36px;overflow:visible}
+body.habitat-home .cozy-hud{border-radius:28px 28px 0 0;background:#d9ebde;justify-content:space-between;padding:12px 16px;min-height:68px}
+.hud-pet{display:flex;align-items:center;gap:8px;border:0;background:#fffdf2;border-radius:30px;padding:4px 12px 4px 4px;color:#305641;text-align:left;box-shadow:0 3px 0 #9ab6a5}
+.hud-pet b,.hud-pet small{display:block}.hud-pet small{font-size:10px}.hud-level{display:grid;place-items:center;width:39px;height:39px;border-radius:50%;background:radial-gradient(circle,#f5f6df 60%,transparent 62%),conic-gradient(#43866b var(--progress),#c9dccd 0);font-weight:800}
+.hud-needs{display:flex;gap:7px;background:#fffdf2;border-radius:30px;padding:6px 9px;box-shadow:0 3px 0 #9ab6a5}
+.need-ring{width:37px;height:37px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#5ca984 var(--value),#dce5d8 0)}
+.need-ring i{font-style:normal;background:#fffdf2;border-radius:50%;width:29px;height:29px;display:grid;place-items:center;font-size:17px}
+body.habitat-home .layout main{padding:0}
+body.habitat-home .home-grid,body.habitat-home .home-left{gap:10px}
+body.habitat-home .habitat-card{border-radius:0;background:#dce8b6;box-shadow:none;overflow:hidden}
+body.habitat-home .scene{height:clamp(390px,62dvh,670px);border-radius:0;background:#a8d8b5}
+body.habitat-home .forest{background:linear-gradient(180deg,#a8dce9 0%,#ddf1d6 53%,#b0d69b 53%,#83b67e 100%)}
+body.habitat-home .forest.night{background:linear-gradient(#263954,#526b82 53%,#385849 53%,#294738)}
+body.habitat-home .forest.sunset{background:linear-gradient(#f5b7ad,#f9dbb1 53%,#c8b888 53%,#a0a976)}
+body.habitat-home .pet-center{top:15%;height:73%;width:260px}
+body.habitat-home .pet-click,body.habitat-home .pet-creature:not(.mini){width:205px;height:205px}
+body.habitat-home .pet-click{filter:drop-shadow(0 12px 12px #36583945);transform:scale(1.25)}
+body.habitat-home .scene-top{top:12px;left:12px;right:12px}
+body.habitat-home .scene-foot{bottom:12px}
+body.habitat-home .world-actions{bottom:48px}
+body.habitat-home .mobile-nav{position:fixed;bottom:max(10px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(810px,calc(100% - 22px));border:2px solid #fff9e9;border-radius:24px;box-shadow:0 5px 0 #bbccb2,0 8px 24px #234b3840}
+body.habitat-home .mobile-nav button{min-height:49px}
+body.habitat-home .care-panel,body.habitat-home .home-right,body.habitat-home .seedwind-banner,body.habitat-home .minigame-banner{margin:0 12px}
+@media(max-width:700px){
+ body.habitat-home #app{margin:0;border:0;border-radius:0;padding-bottom:75px;max-width:none;min-height:100dvh}
+ body.habitat-home .cozy-hud{border-radius:0;padding:8px;min-height:55px}
+ .hud-needs{gap:3px;padding:4px}.need-ring{width:29px;height:29px}.need-ring i{width:23px;height:23px;font-size:13px}
+ .hud-pet{gap:4px;padding-right:6px}.hud-level{width:31px;height:31px}.hud-pet b{font-size:12px}.hud-pet small{font-size:8px}
+ body.habitat-home .coin-pill{padding:6px;font-size:11px}body.habitat-home .icon-button{width:30px;height:30px}body.habitat-home .account-btn{display:none}
+ body.habitat-home .scene{height:clamp(340px,62dvh,550px)}
+ body.habitat-home .pet-click{transform:scale(1.05)}
+ body.habitat-home .mobile-nav{bottom:0;width:100%;border-radius:20px 20px 0 0}
+}
