@@ -5,6 +5,8 @@ export function templatePet(kind,mini,sleeping){
  const colors={moss:['#dcebb0','#8fb76e'],ember:['#ffe0b7','#f0b184'],aqua:['#d3f4f2','#85bfcc']};
  const [light,dark]=colors[kind]||colors.moss;
  let art=svg.replace(/<g>\s*<ellipse/g,'<g class="tracking-pupil"><ellipse').replaceAll('__GRAD__',id).replace('#FCE0C3',light).replace('#F0B184',dark);
- if(sleeping&&!mini){art=art.replace('class="dorami-blink"','style="display:none"').replace('<g style="display:none">','<g>');}
- return '<span class="template-pet '+(mini?'mini':'')+'">'+art+'</span>';
+ // Keep the awake and sleeping expressions separate from the blink animation.
+ art=art.replace('<g style="display:none">','<g class="sleep-eyes">');
+ if(sleeping)art=art.replace('class="dorami-blink"','class="dorami-blink eyes-asleep"');
+ return '<span class="template-pet '+ (mini?'mini ':'')+(sleeping?'is-sleeping':'')+'">'+art+'</span>';
 }

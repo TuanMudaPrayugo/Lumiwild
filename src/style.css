@@ -273,3 +273,8 @@ body.habitat-home .mobile-nav button.selected{background:#315f47;color:#fffdf2}
  .habitat-character{top:25%}.habitat-actions{gap:5px}.habitat-actions button{font-size:11px;padding:8px 9px}
  body.habitat-home .mobile-nav{width:96%;margin:5px auto max(8px,env(safe-area-inset-bottom))}
 }
+
+/* Sleeping eyes stay closed even while the pointer moves or blinking runs. */
+.template-pet .sleep-eyes{display:none}
+.template-pet.is-sleeping .dorami-blink{display:none;animation:none}
+.template-pet.is-sleeping .sleep-eyes{display:inline}
