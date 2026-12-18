@@ -48,3 +48,7 @@ After installing the save, nearby, and relay schemas, run `supabase/cards_social
 The database owns shuffled decks and validates turns and legal moves. Only a player's own hand and the opponent's card count are returned. A friend ID is generated when the player first opens Game Center or enables nearby discovery. Nearby discovery requires consent and uses the existing coarse-area presence system.
 
 For the domino table's public chain display, run `supabase/card_board_view.sql` after `cards_social.sql`. It extends the existing private view function with played domino tiles only.
+
+### Existing installations: friend-code fix
+
+If an earlier installation reports `column reference "code" is ambiguous` when sending or accepting a friend request, run `supabase/fix_social_code.sql`. New installations already include the corrected function in `cards_social.sql`. The fix replaces the function without changing saved friends or games.

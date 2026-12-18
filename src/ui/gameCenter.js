@@ -35,7 +35,7 @@ export function createGameCenter({render,isHere,getUser,getPet,account,goGames,g
   }catch(e){if(seq===requestSeq){error=translate(e.message);if(!isHere())notify(error,true);}return false;}
   finally{if(seq===requestSeq){busy=false;refresh();}}
  }
- function translate(s){return ({'Authentication required':'Silakan masuk kembali.','Friend unavailable':'ID teman tidak ditemukan atau pet tidak tersedia.','Friend required':'Tambahkan pemain sebagai teman terlebih dahulu.','Request already exists':'Permintaan sudah ada.','Table changed, refresh':'Meja berubah. Segarkan dan coba lagi.','Not your turn':'Tunggu giliranmu.','Illegal card':'Kartu tidak dapat dimainkan.'})[s]||s;}
+ function translate(s){return ({'Authentication required':'Silakan masuk kembali.','Friend unavailable':'ID teman tidak ditemukan atau pet tidak tersedia.','Friend required':'Tambahkan pemain sebagai teman terlebih dahulu.','Request already exists':'Permintaan sudah ada.','Table changed, refresh':'Meja berubah. Segarkan dan coba lagi.','Not your turn':'Tunggu giliranmu.','Illegal card':'Kartu tidak dapat dimainkan.','Request unavailable':'Permintaan sudah diproses atau tidak tersedia.','Invitation unavailable':'Undangan sudah berakhir atau tidak tersedia.'})[s]||s;}
  async function ensure(){resetUser();if(getUser()&&getReady()&&!profile&&!busy&&!error)return request('profile',{name:getPet()});return !!profile;}
  async function poll(force=false){
   resetUser();if(!profileUser||!getReady()||busy||polling||document.visibilityState==='hidden')return;

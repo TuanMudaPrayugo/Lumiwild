@@ -161,7 +161,7 @@ end $$;
 
 create function lumiwild_private.social(op text,payload jsonb) returns jsonb
 language plpgsql security definer set search_path='' as $$
-declare u uuid:=auth.uid(); v uuid; target uuid; code text; g text; n text; t lumiwild_private.card_tables%rowtype; s jsonb; result jsonb; st text; ver integer; recent integer;
+declare u uuid:=auth.uid(); v uuid; target uuid; v_code text; g text; n text; t lumiwild_private.card_tables%rowtype; s jsonb; result jsonb; st text; ver integer; recent integer;
 begin
  if u is null then raise exception 'Authentication required';end if;
  if op='profile' then
@@ -179,8 +179,8 @@ begin
    into result from lumiwild_private.card_profiles p where p.user_id=u;
   return result;
  elsif op='request' then
-  code:=upper(btrim(payload->>'code'));
-  if code is not null then select user_id into v from lumiwild_private.card_profiles where card_profiles.code=code;
+  v_code:=upper(btrim(payload->>'code'));
+  if v_code is not null then select user_id into v from lumiwild_private.card_profiles where card_profiles.code=v_code;
   else
    select p.user_id into v from lumiwild_private.presence me join lumiwild_private.presence p on p.cell_lat=me.cell_lat and p.cell_lon=me.cell_lon
    where me.user_id=u and p.pet_id=(payload->>'petId')::uuid and me.expires_at>now() and p.expires_at>now();
@@ -191,14 +191,14 @@ begin
   if exists(select 1 from lumiwild_private.friend_requests where (sender=u and receiver=v or sender=v and receiver=u) and status in ('pending','accepted')) then raise exception 'Request already exists';end if;
   insert into lumiwild_private.friend_requests(sender,receiver,status) values(u,v,'pending') on conflict(sender,receiver) do update set status='pending',created_at=now();
  elsif op='respond' then
-  select user_id into v from lumiwild_private.card_profiles where code=upper(btrim(payload->>'code'));
+  select user_id into v from lumiwild_private.card_profiles cp where cp.code=upper(btrim(payload->>'code'));
   update lumiwild_private.friend_requests set status=case when coalesce((payload->>'accept')::boolean,false) then 'accepted' else 'declined' end where sender=v and receiver=u and status='pending';
   if not found then raise exception 'Request unavailable';end if;
  elsif op='queue' or op='invite' then
   g:=payload->>'game';if g is null or g not in ('uno','domino') then raise exception 'Invalid game';end if;
   perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtext('lumiwild-card-queue'));
   if op='invite' then
-   select user_id into v from lumiwild_private.card_profiles where code=upper(btrim(payload->>'code'));
+   select user_id into v from lumiwild_private.card_profiles cp where cp.code=upper(btrim(payload->>'code'));
    if v is null or not exists(select 1 from lumiwild_private.friend_requests where status='accepted' and (sender=u and receiver=v or sender=v and receiver=u)) then raise exception 'Friend required';end if;
   else
    select * into t from lumiwild_private.card_tables where game=g and status='waiting' and invited is null and host<>u and updated_at>now()-interval '10 minutes' order by created_at limit 1 for update;
