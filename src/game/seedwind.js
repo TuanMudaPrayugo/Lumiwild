@@ -14,7 +14,7 @@ function random(s){s.seed=(Math.imul(s.seed,1664525)+1013904223)>>>0;return s.se
 const object=(kind,at,x,extra={})=>({kind,at,x,...extra});
 export function runnerBiome(s){return habitats.reduce((i,h,n)=>s.groves>=h.threshold?n:i,0);}
 export function runnerSwipe(dx,dy,width=390){
- const limit=clamp(width*.055,22,42);
+ const limit=clamp(width*.045,16,32);
  if(Math.max(Math.abs(dx),Math.abs(dy))<limit)return null;
  return Math.abs(dx)>Math.abs(dy)?dx>0?'right':'left':dy>0?'slide':'jump';
 }
