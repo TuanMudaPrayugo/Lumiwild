@@ -85,3 +85,11 @@ See [contributing](CONTRIBUTING.md) and [architecture](docs/ARCHITECTURE.md). Ve
 ## License
 
 Source is visible for inspection; no open-source redistribution license has been selected by the owner yet. Obtain permission from the owner before redistribution. Contributions are welcome subject to maintainer review.
+
+## Shared world interface and collection
+
+All menus share the habitat frame, HUD and navigation. Use the menu button in the HUD to open rooms and daily activities. Petting, talking, walking and training show distinct animated reactions. Reduced-motion preferences are respected.
+
+The shop includes food, care items, materials and decorations. Crafting consumes the displayed ingredients and, for some recipes, diamonds. New and existing saves receive five starter diamonds once. Claim a daily mission, win an expedition, or reach every third new level to earn one diamond. Winning expeditions also award a regional material. Diamonds are a gameplay currency with no payment integration. Currency and inventory are stored in the existing schema-1 save; the local economy is client-side and is not a verified competitive balance.
+
+For the interface smoke test, run the dev server and then `node tests/world-ui.mjs` with Playwright Chromium installed. Set `CHROMIUM_PATH` or `BASE_URL` when needed.
