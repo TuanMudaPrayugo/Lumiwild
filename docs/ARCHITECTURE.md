@@ -16,3 +16,7 @@ Full shared-world multiplayer, deeper pet personality diversity, accessibility a
 ## Seedwind Courier (v3.2)
 
 Original endless forest restoration game. Pure runner physics, deterministic procedural object generation, discrete swipe-based path switching, automatic jump/glide and slide under canopies, collectible seeds and garden restoration. The perspective canvas renderer has no authority over collisions or rewards. Runner sessions and personal records extend the optional schema-1 save fields; bounded object generation keeps data small. Claims are single-use within the save, and XP/coins/seed rewards are capped per round. This is casual client-side progression, not an anti-cheat-certified competitive mode. The session is paused off-screen and on tab blur. Legacy runner version 1 sessions migrate in-place into version 2 with progress retained; the fullscreen arena has its own top-level view and accepts pointer gestures without coordinate chasing or page scrolling.
+
+## Card games and social play
+
+`src/game/cards.js` implements local two-player rules and bot strategies. `src/game/leagueExtras.js` contains the maze and memory games. `src/ui/gameCenter.js` provides the shared game menu and table UI. `src/services/cardsSocial.js` calls the authenticated social RPC. `supabase/cards_social.sql` owns online decks, move validation, friend requests, and table access. Online clients poll for changes and submit moves with the table version to prevent stale writes.

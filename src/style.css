@@ -477,3 +477,36 @@ body.garden-mode footer{display:none}
 body.habitat-home .care-home{display:flex;align-items:center;justify-content:center}
 .care-home .care-activity{height:100%;padding:35px 10px 12px}
 .care-back{position:absolute;top:10px;left:12px;border:0;background:#fffdf2;border-radius:18px;padding:7px 12px;color:#315f47;font-weight:700;z-index:3}
+
+/* Game Center and card tables */
+.center-tabs,.center-row{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}
+.center-tabs{margin:0 0 1.2rem}
+.center-tabs [aria-current=page]{background:#315e49;color:#fff}
+.center-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:1rem;margin:1rem 0}
+.center-card{display:flex;flex-direction:column;align-items:flex-start;gap:.4rem}
+.center-card>span,.center-feature>div:first-child{font-size:2.8rem}
+.center-card button{margin-top:auto}
+.center-feature{display:flex;align-items:center;gap:1.2rem;background:linear-gradient(125deg,#214d3d,#598666);color:#fff9dc;margin:1rem 0 1.6rem}
+.center-feature>div:first-child{font-size:4rem}
+.center-feature h2,.center-feature p{color:inherit}
+.center-social .center-row,.center-setup .center-row{margin:.65rem 0}
+.center-row input{min-width:0;padding:.65rem;border:1px solid #a6baa8;border-radius:12px;background:#fffdf5;color:#294537}
+.friend-code{display:inline-block;padding:.55rem 1rem;border-radius:12px;background:#e0efdb;letter-spacing:.12em;color:#244d39}
+.center-error{color:#903b32;background:#ffede4;padding:.8rem;border-radius:12px}
+.card-table{background:linear-gradient(#e4f3e5,#c5dfc4);min-height:360px}
+.table-turn{font-weight:800;color:#285840}
+.table-board,.table-opponent{display:flex;justify-content:center;align-items:center;gap:.8rem;padding:.8rem}
+.table-board{min-height:115px;background:#ffffff58;border-radius:16px}
+.table-hand{display:flex;flex-wrap:wrap;gap:.45rem;margin:1rem 0}
+.hand-card{border:0;background:none;padding:0;cursor:pointer}
+.hand-card:disabled{opacity:.7;cursor:default}
+.playing-card{display:flex;flex-direction:column;justify-content:center;align-items:center;width:63px;height:88px;border:3px solid #fff8e8;border-radius:12px;box-shadow:0 3px 5px #20342b35;color:white;font-size:1rem}
+.playing-card b{font-size:1.25rem}.playing-card small{font-size:.6rem}
+.card-R{background:#c64c46}.card-Y{background:#a47512}.card-G{background:#31835a}.card-B{background:#347db7}.card-W{background:linear-gradient(135deg,#c64c46,#a47512,#31835a,#347db7)}
+.domino-tile{display:inline-flex;align-items:center;justify-content:center;min-width:70px;padding:1rem .6rem;border:2px solid #ad9872;border-radius:10px;background:#fff8e8;color:#314235;font-size:1.25rem;box-shadow:0 3px 4px #25352633}
+.hand-tile{display:flex;flex-direction:column;gap:.2rem;align-items:center}
+.uno-check{display:block;margin:.8rem 0}
+.maze{display:grid;grid-template-columns:repeat(7,1fr);max-width:350px;margin:1rem auto;border:3px solid #63886c;border-radius:12px;overflow:hidden}
+.maze span{aspect-ratio:1;display:grid;place-items:center;font-size:1.2rem}
+.maze .wall{background:#62816a}.maze .floor{background:#e2efd5}
+.extra-game .center-row{margin:.7rem 0}

@@ -1,5 +1,5 @@
 import {createClient} from '@supabase/supabase-js';
-const url=import.meta.env.VITE_SUPABASE_URL, publishable=import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+const url=import.meta.env?.VITE_SUPABASE_URL, publishable=import.meta.env?.VITE_SUPABASE_PUBLISHABLE_KEY;
 export const cloudConfigured=Boolean(url&&publishable);
 export const supabase=cloudConfigured?createClient(url,publishable):null;
 export async function loadCloud(userId){

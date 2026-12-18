@@ -99,3 +99,13 @@ For the interface smoke test, run the dev server and then `node tests/world-ui.m
 The room layout follows the supplied Lumiwild template. In the bathroom, select or drag soap, rub the pet until it foams, then select water and rinse. In the kitchen, select food and drag it to the pet or tap the feeding control three times. Play with the ball, stroke the pet, follow the training arrows, or swipe to walk. The garden supports selecting or dragging tools onto a plot. Keyboard controls are available alongside touch and mouse interactions.
 
 Care progress is temporary and rewards are applied on completion. Existing saves and inventory remain compatible.
+
+## Game Center and friends
+
+Open **Game Center** from the habitat menu or navigation. **Adventure League** contains Seedwind Courier (the full-screen swipe runner), the four movement expeditions, Lantern Trail (a maze), and Bloom Rhythm (a memory sequence). The runner is also linked directly from Ekspedisi.
+
+**UNO & Domino** offers computer opponents at easy, medium, and hard difficulty. UNO uses two-player color/number matching, action cards, wild colors, and a one-card declaration. Domino uses a double-six set, drawing from the stock when blocked and comparing remaining pips if both players pass. Online tables support random matchmaking and invitations to accepted friends. Each table is for two players. Online moves and private hands are handled by Supabase.
+
+Open **Teman** to copy your friend ID, send or answer requests, and invite accepted friends to a table. In **Desa → Taman Teman**, opt in to approximate-area discovery and use **Tambah teman** on a nearby pet. Both players must enable nearby discovery and have a Lumiwild account. Precise coordinates and email addresses are not displayed.
+
+For a new Supabase project, run `supabase/schema.sql`, `supabase/nearby.sql`, `supabase/relay.sql`, then `supabase/cards_social.sql` once in that order. Existing installations with the first three scripts only need the last script. See [setup](docs/SETUP_SUPABASE.md). Do not rerun these scripts on an existing database.

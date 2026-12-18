@@ -40,3 +40,9 @@ Add VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY to the intended Vercel e
 ## Weather
 
 Open-Meteo provides current modeled weather, not guaranteed street-level observations. No key is necessary under its free non-commercial terms; review service terms and use the appropriate plan for commercial use. Browser permission is required, and denied permissions leave the game functional.
+
+## Card tables and friends
+
+After installing the save, nearby, and relay schemas, run `supabase/cards_social.sql` once. It creates private tables and an authenticated RPC for friend requests, matchmaking, and card moves. Existing saves are unchanged. Use two separate signed-in accounts to verify invitations and turn-taking. Guest users can play against the computer. The online feature requires the same Supabase URL and publishable key as cloud saves.
+
+The database owns shuffled decks and validates turns and legal moves. Only a player's own hand and the opponent's card count are returned. A friend ID is generated when the player first opens Game Center or enables nearby discovery. Nearby discovery requires consent and uses the existing coarse-area presence system.
