@@ -86,3 +86,52 @@ body.runner-mode #app{height:100dvh;width:100%;overflow:hidden;position:relative
 @media(pointer:coarse){.runner-mode .runner-control-group{display:none}}
 @media(max-height:480px){.runner-mode .runner-top{top:8px}.runner-mode .runner-icon{width:36px;height:36px}.runner-mode .runner-hud{top:8px;max-width:calc(100% - 255px);padding:3px;gap:0}.runner-mode .runner-hud>div{padding:3px 5px}.runner-mode .runner-hud small{font-size:8px}.runner-mode .runner-hud b{font-size:16px}.runner-mode .runner-speed{display:none}.runner-mode .runner-overlay{padding:50px 12px 10px}.runner-mode .runner-dialog{padding:12px;gap:7px}.runner-mode .runner-dialog h1{font-size:27px}.runner-mode .runner-result-mark{display:none}.runner-gesture-guide>div{padding:5px}.runner-gesture-guide span{font-size:23px;min-height:22px}.runner-mode .runner-dialog p{font-size:11px}.runner-mode .runner-dialog .primary{padding:9px}.runner-mode .runner-bottom{bottom:8px}}
 .runner-mode .runner-hud>div:nth-child(4) b{color:#fffde7}
+
+/* Cozy habitat layout */
+body:not(.runner-mode){background-color:#f2efe8;background-image:radial-gradient(#dcd6ca 1px,transparent 1px);background-size:24px 24px;min-height:100dvh}
+body:not(.runner-mode) #app{position:relative;max-width:980px;min-height:min(900px,94dvh);margin:3dvh auto;background:#f9fbf1;border:5px solid #fffdf5;border-radius:34px;box-shadow:0 20px 65px #35544329;overflow:hidden;display:flex;flex-direction:column}
+body:not(.runner-mode) .topbar{position:relative;top:auto;height:auto;min-height:66px;padding:10px 20px;background:#e3efdf;border:0;gap:8px;z-index:3}
+body:not(.runner-mode) .layout{display:block;width:100%;flex:1;min-width:0}
+body:not(.runner-mode) .sidebar{display:none}
+body:not(.runner-mode) main{padding:0 14px 14px;max-width:none}
+body:not(.runner-mode) .mobile-nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));position:sticky;bottom:0;z-index:20;background:#fffdf5f5;backdrop-filter:blur(12px);padding:7px 9px;gap:4px;border-top:1px solid #d9e4d2;box-shadow:0 -4px 18px #35544313}
+body:not(.runner-mode) .mobile-nav button{border:0;border-radius:16px;padding:8px 3px;background:transparent;color:#526b57;display:grid;justify-items:center;gap:3px;font-weight:700}
+body:not(.runner-mode) .mobile-nav button.selected{background:#dcebd4;color:#28553b}
+body:not(.runner-mode) .mobile-nav button span{font-size:24px;line-height:1}
+body:not(.runner-mode) footer{display:none}
+body:not(.runner-mode) .page-heading{padding:12px 5px 0;margin-bottom:12px}
+body:not(.runner-mode) .page-heading .eyebrow{display:none}
+body:not(.runner-mode) .page-heading h1{font-size:clamp(23px,3.5vw,35px);letter-spacing:-.035em}
+body:not(.runner-mode) .page-heading p{font-size:13px;margin-top:4px}
+body:not(.runner-mode) .home-grid{display:flex;flex-direction:column;gap:14px}
+body:not(.runner-mode) .home-left,body:not(.runner-mode) .home-right{gap:14px}
+body:not(.runner-mode) .habitat-card{padding:0;border:0;background:#d6e8c8;border-radius:22px;box-shadow:0 5px 15px #35544320}
+body:not(.runner-mode) .scene{height:clamp(350px,48vw,510px);border-radius:22px 22px 0 0;background:#b8d9bd}
+body:not(.runner-mode) .pet-center{height:78%;width:260px;top:12%}
+body:not(.runner-mode) .pet-click,body:not(.runner-mode) .pet-creature:not(.mini){width:205px;height:205px}
+body:not(.runner-mode) .speech{border:1px solid #fff;background:#fffdf4;color:#34583b;box-shadow:0 4px 0 #35544320,0 6px 14px #35544322}
+body:not(.runner-mode) .pet-meta{padding:12px 17px 4px}
+body:not(.runner-mode) .weather-source{padding:8px 17px 0}
+body:not(.runner-mode) .level-box{padding:0 17px 13px}
+body:not(.runner-mode) .care-panel,body:not(.runner-mode) .panel{border-radius:20px}
+body:not(.runner-mode) .care-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+body:not(.runner-mode) .home-right .status{order:-1}
+body:not(.runner-mode) .home-right .status .stat{display:inline-flex;flex-direction:column;align-items:center;width:19%;padding:5px;vertical-align:top;gap:6px;margin:0}
+body:not(.runner-mode) .home-right .status .stat-label{display:flex;flex-direction:column;gap:4px;align-items:center;font-size:12px}
+body:not(.runner-mode) .home-right .status .stat-icon{width:45px;height:45px;border-radius:50%;border:3px solid var(--accent);font-size:21px;display:grid;place-items:center;background:#fffdf5}
+body:not(.runner-mode) .home-right .status .stat .track{display:none}
+body:not(.runner-mode) .home-right .status .stat-label b{margin:0}
+@media(max-width:700px){
+ body:not(.runner-mode) #app{margin:0;min-height:100dvh;border:0;border-radius:0;box-shadow:none}
+ body:not(.runner-mode) .topbar{padding:8px 10px;min-height:57px}
+ body:not(.runner-mode) main{padding:0 8px 12px}
+ body:not(.runner-mode) .scene{height:clamp(310px,58dvh,520px)}
+ body:not(.runner-mode) .care-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ body:not(.runner-mode) .top-right{gap:6px}
+ body:not(.runner-mode) .brand{font-size:20px}
+ body:not(.runner-mode) .brand-symbol{width:34px;height:34px}
+ body:not(.runner-mode) .account-btn{padding-left:5px}
+ body:not(.runner-mode) .account-btn .avatar{display:none}
+ body:not(.runner-mode) .mobile-nav{padding-bottom:max(7px,env(safe-area-inset-bottom))}
+ body:not(.runner-mode) .page-heading p{display:none}
+}
