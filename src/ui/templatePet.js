@@ -4,7 +4,7 @@ export function templatePet(kind,mini,sleeping){
  const id='lumi-pet-'+(++petId);
  const colors={moss:['#dcebb0','#8fb76e'],ember:['#ffe0b7','#f0b184'],aqua:['#d3f4f2','#85bfcc']};
  const [light,dark]=colors[kind]||colors.moss;
- let art=svg.replaceAll('__GRAD__',id).replace('#FCE0C3',light).replace('#F0B184',dark);
- if(sleeping&&!mini){art=art.replace('class="dorami-blink"','style="display:none"');}
+ let art=svg.replace(/<g>\s*<ellipse/g,'<g class="tracking-pupil"><ellipse').replaceAll('__GRAD__',id).replace('#FCE0C3',light).replace('#F0B184',dark);
+ if(sleeping&&!mini){art=art.replace('class="dorami-blink"','style="display:none"').replace('<g style="display:none">','<g>');}
  return '<span class="template-pet '+(mini?'mini':'')+'">'+art+'</span>';
 }

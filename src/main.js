@@ -1,3 +1,4 @@
+import './ui/eyeTracking.js';
 import {templatePet} from './ui/templatePet.js';
 import {stepRunner,runnerSwipe,upgradeRunner,runnerBiome,runnerScore,runnerSpeed,habitats} from './game/seedwind.js';
 import {runnerBanner,runnerPage,drawSeedwind} from './ui/seedwindView.js';
