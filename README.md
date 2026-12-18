@@ -109,3 +109,5 @@ Open **Game Center** from the habitat menu or navigation. **Adventure League** c
 Open **Teman** to copy your friend ID, send or answer requests, and invite accepted friends to a table. In **Desa → Taman Teman**, opt in to approximate-area discovery and use **Tambah teman** on a nearby pet. Both players must enable nearby discovery and have a Lumiwild account. Precise coordinates and email addresses are not displayed.
 
 For a new Supabase project, run `supabase/schema.sql`, `supabase/nearby.sql`, `supabase/relay.sql`, then `supabase/cards_social.sql` once in that order. Existing installations with the first three scripts only need the last script. See [setup](docs/SETUP_SUPABASE.md). Do not rerun these scripts on an existing database.
+
+The shared Ekspedisi catalogue also opens Adventure League, UNO & Domino, and Teman. Card tables use a dedicated full-screen layout with colored UNO faces and pip-based domino tiles. For a new database, run `supabase/card_board_view.sql` after `supabase/cards_social.sql` to display the public domino chain.

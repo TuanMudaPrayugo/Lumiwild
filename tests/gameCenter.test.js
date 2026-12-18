@@ -5,7 +5,7 @@ test('Game Center renders and starts both local tables and league games',()=>{
  const oldDoc=globalThis.document,oldInterval=globalThis.setInterval;
  const handlers={};globalThis.document={addEventListener:(type,fn)=>handlers[type]=fn};globalThis.setInterval=()=>0;
  try{
-  const c=createGameCenter({render:()=>{},isHere:()=>true,getUser:()=>null,getPet:()=> 'Lumi',account:()=>{},goGames:()=>{}});
+  const c=createGameCenter({render:()=>{},isHere:()=>true,getUser:()=>null,getPet:()=> 'Lumi',account:()=>{},goGames:()=>{},getCatalog:()=>[{id:'seedwind',name:'Seedwind Courier',kind:'RUNNING',icon:'🌼',desc:'Lari',page:'runner'}]});
   function click(center,data={}){const target={closest:()=>({disabled:false,dataset:{center,...data}})};handlers.click({target,preventDefault(){},stopImmediatePropagation(){}});}
   assert.match(c.view('games'),/Seedwind Courier/);
   click('tab',{tabId:'cards'});

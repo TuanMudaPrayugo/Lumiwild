@@ -4,8 +4,8 @@ const browser=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePa
 const p=await browser.newPage({viewport:{width:390,height:844}});const errors=[];p.on('pageerror',e=>errors.push(e.message));
 await p.goto(process.env.BASE_URL||'http://127.0.0.1:4173/');
 await p.locator('#adopt-form input[name=name]').fill('Arlo');await p.getByRole('button',{name:'Adopsi pet'}).click();
-await p.locator('.mobile-nav [data-page=games]').click();
-await p.getByRole('button',{name:'▶ Mainkan runner'}).waitFor();
+await p.locator('.mobile-nav [data-page=explore]').click();
+await p.getByRole('heading',{name:'Seedwind Courier'}).waitFor();
 await p.locator('[data-center=tab][data-tab-id=cards]').click();
 for(const game of ['uno','domino']){
  await p.locator('[data-center=setup][data-game='+game+']').click();

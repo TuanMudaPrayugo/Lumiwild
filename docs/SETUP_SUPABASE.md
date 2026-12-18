@@ -46,3 +46,5 @@ Open-Meteo provides current modeled weather, not guaranteed street-level observa
 After installing the save, nearby, and relay schemas, run `supabase/cards_social.sql` once. It creates private tables and an authenticated RPC for friend requests, matchmaking, and card moves. Existing saves are unchanged. Use two separate signed-in accounts to verify invitations and turn-taking. Guest users can play against the computer. The online feature requires the same Supabase URL and publishable key as cloud saves.
 
 The database owns shuffled decks and validates turns and legal moves. Only a player's own hand and the opponent's card count are returned. A friend ID is generated when the player first opens Game Center or enables nearby discovery. Nearby discovery requires consent and uses the existing coarse-area presence system.
+
+For the domino table's public chain display, run `supabase/card_board_view.sql` after `cards_social.sql`. It extends the existing private view function with played domino tiles only.

@@ -1,13 +1,18 @@
 import {newTable,moves,applyMove,botMove,colors} from '../game/cards.js';
 import {extraGames,newExtra,extraMove} from '../game/leagueExtras.js';
 import {social} from '../services/cardsSocial.js';
+import {dominoChain,dominoFace} from '../game/dominoBoard.js';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const names={R:'Merah',Y:'Kuning',G:'Hijau',B:'Biru',W:'Wild'};
 const flowers=['🌷','🌻','🌼','🌺'];
-const labels={skip:'Skip',reverse:'Reverse',draw2:'+2',draw4:'+4',wild:'Wild'};
+const labels={skip:'⊘',reverse:'↻',draw2:'+2',draw4:'+4',wild:'✦'};
 const btn=(act,label,attrs='')=>'<button type="button" class="secondary" data-center="'+act+'" '+attrs+'>'+label+'</button>';
-const card=c=>c.includes(':')?'<span class="playing-card card-'+c[0]+'"><b>'+esc(labels[c.split(':')[1]]||c.split(':')[1])+'</b><small>'+names[c[0]]+'</small></span>':'<span class="domino-tile"><b>'+esc(c.replace('-',' · '))+'</b></span>';
-export function createGameCenter({render,isHere,getUser,getPet,account,goGames}){
+function card(c){
+ if(!c.includes(':'))return dominoFace(...c.split('-').map(Number));
+ const [color,value]=c.split(':'),symbol=labels[value]||value;
+ return '<span class="uno-face uno-'+color+'" role="img" aria-label="'+esc(names[color]+' '+symbol)+'"><i class="uno-corner">'+esc(symbol)+'</i><span class="uno-oval"><b>'+esc(symbol)+'</b></span><i class="uno-corner bottom">'+esc(symbol)+'</i></span>';
+}
+export function createGameCenter({render,isHere,getUser,getPet,account,goGames,getCatalog=()=>[]}){
  let tab='arcade',setup=null,local=null,extra=null,online=null,profile=null,profileUser=null,busy=false,error='',pendingWild=null,botTimer=null,polling=false,requestSeq=0;
  const refresh=()=>{if(isHere())render();};
  const resetUser=()=>{const id=getUser()?.id||null;if(id!==profileUser){profileUser=id;profile=null;online=null;error='';requestSeq++;busy=false;}};
@@ -53,19 +58,21 @@ export function createGameCenter({render,isHere,getUser,getPet,account,goGames})
   const legal=turn&&!done?moves(pseudo,seat):[],canDraw=turn&&!done&&!legal.length&&!s.drawn&&((remote?s.deckCount:s.deck.length)>0||(remote?s.canRecycle:game==='uno'&&s.discard.length>1));
   const canPass=turn&&!done&&!legal.length&&!canDraw;
   const top=remote?s.top:s.discard.at(-1),ends=s.ends;
-  return '<section class="panel card-table"><div class="center-row"><h2>'+game.toUpperCase()+' · '+(remote?'Online':'Komputer')+'</h2>'+btn('leave',done?'Keluar':'Akhiri meja')+'</div>'+
-  '<p class="table-turn">'+(done?(winner===-1?'Seri':winner===seat?'🏆 Kamu menang!':'Lawan menang'):turn?'Giliranmu':'Menunggu lawan…')+'</p>'+
-  '<div class="table-opponent">👤 '+esc(remote?s.opponent:'Komputer')+' · '+(remote?s.otherCount:s.hands[1].length)+' kartu</div>'+
-  '<div class="table-board">'+(game==='uno'?(top?card(top):'')+'<span>Warna '+esc(names[s.color]||'')+'</span>':ends?'<span class="domino-tile">'+ends.join(' · ')+'</span>':'<span>Meja kosong</span>')+'</div>'+
-  (pendingWild?'<div class="center-row"><b>Pilih warna</b>'+colors.map(c=>btn('color',names[c],'data-color="'+c+'"')).join('')+btn('cancelColor','Batal')+'</div>':'')+
-  '<div class="table-hand">'+hand.map((c,i)=>{
+  const chain=game==='domino'?dominoChain(remote?s.played:s.discard,ends):[];
+  const board=game==='uno'?(top?card(top):'')+'<span class="table-color">Warna aktif <b class="color-dot dot-'+esc(s.color)+'"></b> '+esc(names[s.color]||'')+'</span>':
+   chain.length?'<div class="domino-chain">'+chain.map(t=>dominoFace(...t)).join('')+'</div>':'<span class="board-empty">Letakkan domino pertama</span>';
+  return '<section class="card-table game-table-'+game+'"><div class="table-heading"><div><small>MEJA PERMAINAN · '+(remote?'ONLINE':'KOMPUTER')+'</small><h2>'+game.toUpperCase()+'</h2></div>'+btn('leave',done?'Keluar meja':'Akhiri meja')+'</div>'+
+  '<div class="table-opponent"><span class="opponent-avatar">♟</span><div><b>'+esc(remote?s.opponent:'Komputer')+'</b><small>'+(remote?s.otherCount:s.hands[1].length)+' kartu tersisa</small></div><span class="opponent-backs" aria-hidden="true">'+Array.from({length:Math.min(5,remote?s.otherCount:s.hands[1].length)},()=>'<i></i>').join('')+'</span></div>'+
+  '<div class="table-board">'+board+'</div><p class="table-turn" role="status">'+(done?(winner===-1?'Seri':winner===seat?'🏆 Kamu menang!':'Lawan menang'):turn?'● Giliranmu':'Menunggu lawan…')+'</p>'+
+  (pendingWild?'<div class="wild-picker"><b>Pilih warna berikutnya</b><div class="center-row">'+colors.map(c=>btn('color',names[c],'data-color="'+c+'"')).join('')+btn('cancelColor','Batal')+'</div></div>':'')+
+  '<div class="hand-heading"><b>Tanganmu</b><small>'+hand.length+' kartu</small></div><div class="table-hand">'+hand.map((c,i)=>{
     const options=legal.filter(m=>m.index===i);
-    if(game==='domino')return '<div class="hand-tile">'+card(c)+options.map(m=>btn('play',m.side==='left'?'Kiri':'Kanan','data-index="'+i+'" data-side="'+m.side+'"')).join('')+'</div>';
-    return '<button type="button" class="hand-card" data-center="play" data-index="'+i+'" '+(options.length?'':'disabled')+'>'+card(c)+'</button>';
+    if(game==='domino')return '<div class="hand-tile '+(options.length?'playable':'')+'">'+card(c)+options.map(m=>btn('play',m.side==='left'?'← Kiri':'Kanan →','data-index="'+i+'" data-side="'+m.side+'"')).join('')+'</div>';
+    return '<button type="button" class="hand-card '+(options.length?'playable':'')+'" data-center="play" data-index="'+i+'" '+(options.length?'':'disabled')+'>'+card(c)+'</button>';
   }).join('')+'</div>'+
   (game==='uno'?'<label class="uno-check"><input type="checkbox" id="call-uno" checked> Serukan UNO saat tersisa satu kartu</label>':'')+
-  '<div class="center-row">'+btn('draw',game==='uno'?'Ambil kartu':'Ambil domino',''+(canDraw?'':'disabled'))+btn('pass','Lewati giliran',canPass?'':'disabled')+'</div>'+
-  '<p class="form-note">'+(game==='uno'?'Cocokkan warna atau angka/simbol. Wild memilih warna. Jika tidak ada kartu cocok, ambil satu.':'Cocokkan angka pada ujung rantai. Ambil dari stok jika tidak ada yang cocok. Jika stok habis, lewati giliran.')+'</p></section>';
+  '<div class="table-actions">'+btn('draw',game==='uno'?'＋ Ambil kartu':'＋ Ambil domino',canDraw?'':'disabled')+btn('pass','Lewati giliran',canPass?'':'disabled')+'</div>'+
+  '<p class="table-help">'+(game==='uno'?'Pilih kartu dengan warna atau angka/simbol yang cocok. Kartu Wild memilih warna.':'Pilih domino yang cocok dengan salah satu ujung, lalu pilih Kiri atau Kanan.')+'</p></section>';
  }
  function extrasView(){
   if(!extra)return '';const s=extra;
@@ -75,7 +82,7 @@ export function createGameCenter({render,isHere,getUser,getPet,account,goGames})
   (s.done?'<p>🏆 Selesai!</p>'+btn('endExtra','Kembali ke Game Center'):'')+'</section>';
  }
  function view(page){
-  resetUser();const head='<div class="page-heading"><div><div class="eyebrow">DUNIA LUMIWILD</div><h1>'+(page==='friends'?'Teman':'Game Center')+'</h1><p>Permainan, ekspedisi, dan meja bersama.</p></div></div>';
+  resetUser();const head='<div class="page-heading"><div><div class="eyebrow">DUNIA LUMIWILD</div><h1>'+(page==='friends'?'Teman':page==='explore'?'Ekspedisi':'Game Center')+'</h1><p>Pilih permainan untuk mulai bermain.</p></div></div>';
   const notice=error?'<p class="center-error" role="status">'+esc(error)+'</p>':'';
   if(page==='friends')return head+notice+lobby();
   const tabs=(online||local?'<div class="center-row">'+btn('continue','Lanjutkan meja')+'</div>':'')+'<div class="center-tabs">'+[['arcade','Adventure League'],['cards','UNO & Domino'],['social','Teman']].map(([id,n])=>btn('tab',n,'data-tab-id="'+id+'" '+(tab===id?'aria-current="page"':''))).join('')+'</div>';
@@ -83,10 +90,11 @@ export function createGameCenter({render,isHere,getUser,getPet,account,goGames})
   if(tab==='extra')return head+extrasView();
   if(setup)return head+notice+choose(setup);
   if(tab==='social')return head+tabs+notice+lobby();
-  if(tab==='cards')return head+tabs+notice+'<div class="center-grid">'+[['uno','🃏','Cocokkan warna dan angka.'],['domino','🁢','Sambung angka di ujung rantai.']].map(([g,ic,d])=>'<article class="panel center-card"><span>'+ic+'</span><h2>'+g.toUpperCase()+'</h2><p>'+d+'</p>'+btn('setup','Pilih mode','data-game="'+g+'"')+'</article>').join('')+'</div>';
-  return head+tabs+notice+'<section class="panel center-feature"><div>🌿</div><div><small>ENDLESS RUNNER</small><h2>Seedwind Courier</h2><p>Lari, swipe untuk pindah jalur, lompat, dan meluncur.</p><button class="primary" data-page="runner">▶ Mainkan runner</button></div></section>'+
- '<h2>Adventure League</h2><div class="center-grid">'+Object.entries(extraGames).map(([id,g])=>'<article class="panel center-card"><span>'+g.icon+'</span><h2>'+g.name+'</h2><p>'+g.desc+'</p>'+btn('extra','Mainkan','data-game="'+id+'"')+'</article>').join('')+
- '<article class="panel center-card"><span>🧭</span><h2>Ekspedisi dunia</h2><p>Empat arena gerak dan koleksi.</p><button class="primary" data-page="explore">Buka ekspedisi</button></article></div>';
+  if(tab==='cards')return head+tabs+notice+'<div class="game-catalog">'+[['uno','Cocokkan warna dan angka.'],['domino','Sambung titik di ujung rantai.']].map(([g,d])=>'<article class="catalog-card"><div class="card-preview card-preview-'+g+'">'+(g==='uno'?card('R:7')+card('Y:skip')+card('B:3'):dominoFace(2,5)+dominoFace(5,3))+'</div><div class="catalog-info"><small>MEJA 2 PEMAIN</small><h2>'+g.toUpperCase()+'</h2><p>'+d+'</p>'+btn('setup','Pilih mode →','data-game="'+g+'"')+'</div></article>').join('')+'</div>';
+  const catalog=getCatalog();
+  return head+tabs+notice+'<div class="game-catalog">'+catalog.map(g=>
+   '<article class="catalog-card"><div class="catalog-art catalog-'+g.id+'"><span aria-hidden="true">'+g.icon+'</span></div><div class="catalog-info"><small>'+esc(g.kind)+'</small><h2>'+esc(g.name)+'</h2><p>'+esc(g.desc)+'</p>'+
+   (g.page?'<button class="primary" data-page="'+g.page+'">'+esc(g.action||'Mainkan')+' →</button>':g.zone?'<button class="primary" data-type="explore" data-arg="'+g.zone+'">Mainkan →</button>':btn('extra','Mainkan →','data-game="'+g.id+'"'))+'</div></article>').join('')+'</div>';
  }
  function play(move){
   if(online){request('move',{id:online.id,version:online.version,move},'table');return;}
@@ -124,7 +132,7 @@ export function createGameCenter({render,isHere,getUser,getPet,account,goGames})
    case 'color':if(!pendingWild)return;{const index=pendingWild.index;pendingWild=null;play({type:'play',index,color:b.dataset.color,uno:document.querySelector('#call-uno')?.checked??true});}return;
    case 'cancelColor':pendingWild=null;refresh();return;
    case 'draw':case 'pass':play({type:a});return;
-   case 'extra':extra=newExtra(b.dataset.game);tab='extra';goGames();refresh();return;
+   case 'extra':extra=newExtra(b.dataset.game);tab='extra';if(!isHere())goGames();refresh();return;
    case 'endExtra':extra=null;tab='arcade';refresh();return;
    case 'direction':extra=extraMove(extra,b.dataset.dir);refresh();return;
    case 'ready':extra=extraMove(extra,'ready');refresh();return;
@@ -134,5 +142,5 @@ export function createGameCenter({render,isHere,getUser,getPet,account,goGames})
  }
  function submit(e){const f=e.target.closest('[data-center-form]');if(!f)return;e.preventDefault();e.stopImmediatePropagation();request('request',{code:new FormData(f).get('code')});}
  document.addEventListener('click',click,true);document.addEventListener('submit',submit,true);
- return {view,mount:()=>{ensure();},key:e=>{if(!isHere()||tab!=='extra'||extra?.id!=='lantern'||e.target.matches('input,textarea'))return;const d={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down'}[e.key];if(d){e.preventDefault();extra=extraMove(extra,d);refresh();}}};
+ return {view,openCatalog:()=>{tab='arcade';setup=null;extra=null;pendingWild=null;},mount:()=>{ensure();},key:e=>{if(!isHere()||tab!=='extra'||extra?.id!=='lantern'||e.target.matches('input,textarea'))return;const d={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down'}[e.key];if(d){e.preventDefault();extra=extraMove(extra,d);refresh();}}};
 }
