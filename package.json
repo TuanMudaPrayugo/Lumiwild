@@ -1,0 +1,28 @@
+{
+  "name": "lumiwild",
+  "version": "2.0.0",
+  "description": "Lumiwild original virtual pet and playable adventure",
+  "main": "index.js",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "test": "node --test tests/*.test.js",
+    "test:e2e": "node tests/ui-smoke.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "UNLICENSED",
+  "type": "module",
+  "dependencies": {
+    "@supabase/supabase-js": "2.120.1",
+    "vite": "8.4.4"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1"
+  },
+  "private": true
+}

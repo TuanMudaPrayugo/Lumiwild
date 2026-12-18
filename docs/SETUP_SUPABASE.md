@@ -1,0 +1,42 @@
+# Supabase + Vercel setup
+
+## Database
+
+Use a new development Supabase project. Run schema.sql and nearby.sql in the supabase folder in that order, once per new database. Existing production projects that already have these tables should not rerun the setup. Apply future changes as additive migrations.
+
+Copy Project URL and publishable key into .env.local (see .env.example). These public client values are not service-role credentials. RLS restricts saves to their owner. Nearby presence data lives in a private schema; public authenticated RPCs only expose coarse-area matches.
+
+## Auth
+
+In Supabase Authentication > URL Configuration:
+- Site URL: your deployed app origin.
+- Additional redirect URLs: your actual deployed app and http://localhost:5173 (or Vite's actual origin). Use an explicit list, not unrestricted production wildcards.
+
+### Google login
+
+1. In Google Cloud, set up an OAuth consent screen and Web application OAuth client. Add the deployed app origin and the Supabase dashboard callback URL as an authorized redirect URI (format: https://YOUR_PROJECT_REF.supabase.co/auth/v1/callback).
+2. In Authentication > Providers > Google, enable the provider and enter client ID/secret directly in Supabase.
+3. For testing-mode Google apps, add authorized test users; publish the consent screen as appropriate before allowing public logins.
+
+Google OAuth and email OTP are alternative login methods, not an extra email factor after Google OAuth. The app does not ask for Gmail inbox access.
+
+### Email verification with OTP
+
+Enable Email provider. In Authentication > Email Templates > Magic Link, use the token variable rather than a magic link:
+```html
+<h2>Lumiwild verification code</h2>
+<p>Your code is {{ .Token }}. Do not share it.</p>
+```
+The login form uses signInWithOtp and verifyOtp. Configure custom SMTP for public users; the default testing mail service is restricted and rate-limited. Keep SMTP credentials in Supabase only. No OTPs are sent by the app itself.
+
+Test password, Google and OTP login using accounts you control. Check the agreed post-sign-in save sync behavior, and sign out.
+
+## Vercel
+
+Import your fork or linked GitHub repository. Framework: Vite. Install: npm ci. Build: npm run build. Output directory: dist. Node: 24.x recommended.
+
+Add VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY to the intended Vercel environments. Deploy again after updating env vars. For preview builds use a separate project or guest mode. Never expose service_role or private secrets through VITE_ variables. Verify the production site, login and RLS before public release.
+
+## Weather
+
+Open-Meteo provides current modeled weather, not guaranteed street-level observations. No key is necessary under its free non-commercial terms; review service terms and use the appropriate plan for commercial use. Browser permission is required, and denied permissions leave the game functional.
