@@ -17,22 +17,19 @@ await page.getByRole('button',{name:'Siram'}).first().click();
 await page.getByText('Sudah disiram').waitFor();
 await page.locator('.sidebar [data-page="explore"]').click();
 await page.getByRole('button',{name:'Mainkan ekspedisi'}).first().click();
-await page.locator('.trail-board').waitFor();
-for(let score=0;score<6;score++){
-  const from=await page.locator('.trail-cell').evaluateAll(c=>c.findIndex(x=>x.classList.contains('player-cell')));
-  const target=await page.locator('.trail-cell').evaluateAll(c=>c.findIndex(x=>x.classList.contains('target-cell')));
-  const hazards=[2,8,16,22],queue=[[from,[]]],seen=new Set([from]);let route;
-  while(queue.length){const [pos,path]=queue.shift();if(pos===target){route=path;break;}
-    for(const [d,next] of [['up',pos-5],['down',pos+5],['left',pos%5===0?-1:pos-1],['right',pos%5===4?-1:pos+1]]){
-      if(next<0||next>24||hazards.includes(next)||seen.has(next))continue;
-      seen.add(next);queue.push([next,[...path,d]]);
-    }
-  }
-  assert(route);
-  for(const direction of route){await page.locator('[data-adventure="'+direction+'"]').click();await page.waitForTimeout(160);}
+await page.locator('#arcade-canvas').waitFor();
+await page.keyboard.down('ArrowRight');
+await page.waitForTimeout(900);
+await page.keyboard.up('ArrowRight');
+await page.waitForFunction(()=>{const s=JSON.parse(localStorage.getItem('lumiwild-guest-v1')||'{}');return s.expedition?.run?.activated&&s.expedition.run.x>370;},{},{timeout:12000});
+page.once('dialog',dialog=>dialog.accept());
+await page.getByRole('button',{name:'Pulang',exact:true}).click();
+for(const name of ['Gua Berkilau','Danau Bulan','Pulau Awan']){
+ await page.locator('article.zone-card').filter({hasText:name}).getByRole('button',{name:'Mainkan ekspedisi'}).click();
+ await page.locator('#arcade-canvas').waitFor();
+ page.once('dialog',dialog=>dialog.accept());
+ await page.getByRole('button',{name:'Pulang',exact:true}).click();
 }
-await page.getByText('Ekspedisi berhasil!').waitFor();
-await page.getByRole('button',{name:'Klaim hadiah & kembali'}).click();
 await page.locator('.sidebar [data-page="workshop"]').click();
 await page.getByRole('button',{name:'Toko',exact:true}).click();
 await page.getByRole('button',{name:'Beli · ✦ 6',exact:true}).click();

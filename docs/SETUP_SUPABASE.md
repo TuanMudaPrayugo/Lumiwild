@@ -2,7 +2,7 @@
 
 ## Database
 
-Use a new development Supabase project. Run schema.sql and nearby.sql in the supabase folder in that order, once per new database. Existing production projects that already have these tables should not rerun the setup. Apply future changes as additive migrations.
+Use a new development Supabase project. Run schema.sql, nearby.sql and relay.sql in the supabase folder in that order, once per new database. Existing production projects that already have these tables should not rerun the setup. Apply future changes as additive migrations.
 
 Copy Project URL and publishable key into .env.local (see .env.example). These public client values are not service-role credentials. RLS restricts saves to their owner. Nearby presence data lives in a private schema; public authenticated RPCs only expose coarse-area matches.
 

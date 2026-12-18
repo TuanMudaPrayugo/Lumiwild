@@ -21,6 +21,7 @@ export function createAdventure(id,now=Date.now(),seed=Math.floor(Math.random()*
  return s;
 }
 export function advanceAdventure(s,now=Date.now()){
+ if(s.mode==='arcade'&&!s.activated)return s;
  if(!s.done&&now>=s.deadline){s.done=true;s.reason='time';s.message='Waktu selesai! Hadiah dihitung dari penemuanmu.';}
  return s;
 }

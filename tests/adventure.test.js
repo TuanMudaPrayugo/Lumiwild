@@ -15,8 +15,8 @@ function route(pos,target,hazards){
 }
 test('all four expeditions are playable at level one',()=>{for(const z of zones){const s=fresh(now);action(s,'explore',z.id,now);assert.equal(s.expedition.run.id,z.id);assert.equal(s.expedition.run.done,false);assert.throws(()=>action(s,'claimExp',null,now+100));}});
 test('meadow movement collects berries, completes target and grants level XP',()=>{
- const s=fresh(now);s.xp=95;action(s,'explore','meadow',now);let r=s.expedition.run,t=now+500;
- while(!r.done){for(const d of route(r.pos,r.target,r.hazards)){action(s,'adventureInput',d,t);t+=200;} }
+ const s=fresh(now);s.xp=95;action(s,'explore','meadow',now);s.expedition.run=createAdventure('meadow',now,42);let r=s.expedition.run,t=now+500;
+ for(let attempts=0;!r.done&&attempts<20;attempts++){for(const d of route(r.pos,r.target,r.hazards)){action(s,'adventureInput',d,t);t+=200;} }
  assert.equal(r.score,r.goal);assert.equal(r.reason,'win');const prior=s.xp;action(s,'claimExp',null,t+200);assert(level(s)>=2);assert(s.xp>prior);assert.equal(s.expedition,null);assert.throws(()=>action(s,'claimExp',null,t+300));
 });
 test('cave pattern requires reveal then correct sequence',()=>{
@@ -30,7 +30,7 @@ test('sky lane selection: star, storm, win',()=>{
  const r=createAdventure('sky',now,55);stepAdventure(r,'lane'+r.storm,now+600);assert.equal(r.lives,2);let t=now+600;while(!r.done){t+=600;stepAdventure(r,'lane'+r.target,t);}assert.equal(r.reason,'win');assert.equal(r.score,7);
 });
 test('timeout grants no rewards without playing; cancel prevents duplicate rewards',()=>{
- const s=fresh(now);action(s,'explore','lake',now);advanceAdventure(s.expedition.run,now+66000);const r=adventureRewards(s.expedition.run,zones.find(z=>z.id==='lake'));assert.equal(r.xp,0);assert.equal(r.coins,0);action(s,'claimExp',null,now+66000);assert.equal(s.xp,0);action(s,'explore','sky',now+67000);action(s,'cancelExp',null,now+68000);assert.equal(s.expedition,null);
+ const s=fresh(now);action(s,'explore','lake',now);s.expedition.run.activated=true;advanceAdventure(s.expedition.run,now+120000);const r=adventureRewards(s.expedition.run,zones.find(z=>z.id==='lake'));assert.equal(r.xp,0);assert.equal(r.coins,0);action(s,'claimExp',null,now+120000);assert.equal(s.xp,0);action(s,'explore','sky',now+121000);action(s,'cancelExp',null,now+122000);assert.equal(s.expedition,null);
 });
 test('weather rain and storms; privacy area cell and API rounded location',async()=>{
  assert.equal(weatherKind(63).kind,'rain');assert.equal(weatherKind(95).kind,'storm');assert.equal(weatherKind(71).kind,'snow');assert.equal(weatherKind(0).kind,'clear');

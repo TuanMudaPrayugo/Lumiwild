@@ -29,14 +29,20 @@ Never put service-role keys, database passwords, OAuth client secrets or SMTP cr
 
 | Expedition | Gameplay |
 | --- | --- |
-| Berry Trail | Navigate a grid, collect berries and avoid thorns (keyboard or touch). |
-| Crystal Echo | Remember and repeat a pattern of crystals. |
-| Moonlake Fishing | Time the cast within the green target. |
-| Cloud Run | Choose star-filled flight lanes and avoid storm clouds. |
+| Berry Trail | Move continuously through a forest, collect berries and avoid moving thorns. |
+| Crystal Quest | Collect numbered crystals in sequence and dodge patrolling bats. |
+| Moonlake Swim | Swim after moving fish while avoiding whirlpools. |
+| Cloud Flight | Fly through the moving clouds and collect stars while avoiding storms. |
 
-All four are playable from level 1; higher levels unlock higher difficulty tiers. Finished expeditions reward XP, coins and materials according to score. Care, walking, talking, training, sleeping, gardening, crafting, quests, and pet evolution are also available.
+All four are playable from level 1, including at low energy or while sleeping (starting wakes your pet). Use WASD/arrows, hold the direction buttons, or touch/drag the arena; the timer waits until the first movement. Existing unfinished v2 expeditions can be switched to the new arena; higher levels unlock higher difficulty tiers. Finished expeditions reward XP, coins and materials according to score. Care, walking, talking, training, sleeping, gardening, crafting, quests, and pet evolution are also available.
 
-Cloud sync is optional. Nearby encounters are opt-in coarse-area invitations and accepted virtual play dates, not live GPS tracking or realtime shared-world multiplayer. Real-world weather uses Open-Meteo model estimates with permission; otherwise device time and a fictional sky are used.
+Cloud sync is optional. Nearby encounters are opt-in coarse-area invitations and accepted virtual play dates, not live GPS tracking. The shared Rune Relay game supports turn-based two-player play with a short polling interval; solo mode also earns server-verified stars. No competitive leaderboard or validated local XP. Real-world weather uses Open-Meteo model estimates with permission; otherwise device time and a fictional sky are used.
+
+## Version 3: living world
+
+- Weather or nighttime missions, distinct from daily quests.
+- Personality, permanent branching evolution at level 6, evolution perks, and a collection of four rare creatures.
+- Village encounters and cooperative/solo Rune Relay, with server-controlled rounds, answers, turns and idempotent star awards. Verified stars are separate from local XP/coins.
 
 ## Test and build
 
