@@ -222,3 +222,28 @@ body.habitat-home .scene .mountain{opacity:.65}
 body.habitat-home .scene .cloud{opacity:.4}
 @media(prefers-reduced-motion:reduce){.template-pet,.template-pet .dorami-blink{animation:none}}
 .pet-trip-badge{position:absolute;right:8px;bottom:12%;border:0;border-radius:50%;background:#fff4ce;width:36px;height:36px;font-size:19px;box-shadow:0 3px 8px #315d4633}
+
+/* Room view */
+body.room-mode #app{width:min(820px,calc(100% - 24px));max-width:820px;height:min(92dvh,820px);background:#40395f}
+body.room-mode .layout{display:flex;flex-direction:column;overflow:hidden}
+body.room-mode .layout main{padding:0;display:flex;flex:1;min-height:0}
+body.room-mode .cozy-hud{background:#514a78;color:#263c32}
+body.room-mode .room-stage{position:relative;flex:1;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(#62598d 0%,#6a6094 54%,#40395f 54%);min-height:0}
+.room-bedroom:before{content:'';position:absolute;right:8%;top:12%;width:65px;height:65px;border-radius:50%;background:#eee4b9;filter:blur(2px);opacity:.9}
+body.room-mode .room-bedroom.lights-off{background:linear-gradient(#1a1830 0%,#272344 54%,#15132b 54%)}
+body.room-mode .room-kitchen{background:linear-gradient(#ffe0c6,#fff0d9 54%,#deb28c 54%)}
+body.room-mode .room-bath{background:linear-gradient(#c9edf0,#e8f8f4 54%,#96cbd0 54%)}
+body.room-mode .room-playroom{background:linear-gradient(#c6e9d8,#eaf5e8 54%,#91c8a8 54%)}
+.room-toolbar{position:absolute;top:12px;left:15px;right:15px;display:flex;align-items:center;gap:6px;z-index:2;flex-wrap:wrap}
+.room-toolbar>div{margin-left:auto;display:flex;gap:5px}.room-toolbar button,.room-weather,.room-label{border:0;border-radius:18px;padding:6px 10px;background:#fffdf0df;font-weight:700;font-size:12px;color:#34563f}
+.room-label{background:#315f47;color:white}
+.room-character{display:flex;flex-direction:column;align-items:center;position:absolute;top:19%;height:39%;justify-content:space-between}
+.room-character .pet-click{width:clamp(140px,24dvh,225px);height:clamp(140px,24dvh,225px);background:none;border:0;padding:0}
+.room-character .speech{margin:0}
+.room-arrow{position:absolute;top:48%;transform:translateY(-50%);width:44px;height:44px;border:0;border-radius:50%;background:#fffdf0dc;color:#315f47;font-size:26px;z-index:2}
+.room-arrow.prev{left:16px}.room-arrow.next{right:16px}
+.room-action{position:absolute;top:64%;border:2px solid #edc15c;background:#fff6d7;color:#654700;border-radius:23px;padding:15px 25px;font-weight:800;box-shadow:0 5px 0 #33294d38}
+body.room-mode .mobile-nav{background:#40395f;border:1px solid #e0d9ed;margin:12px auto;width:84%;border-radius:28px;box-shadow:none}
+body.room-mode .mobile-nav button{color:#e2daeb}
+body.room-mode .mobile-nav button.selected{background:#315f47;color:white}
+@media(max-width:600px){body.room-mode #app{width:100%;height:100dvh;border:0;border-radius:0}.room-toolbar{left:8px;right:8px}.room-toolbar button,.room-weather,.room-label{font-size:10px;padding:5px 7px}.room-arrow{width:36px;height:36px}}
