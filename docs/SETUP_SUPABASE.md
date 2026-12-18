@@ -56,3 +56,7 @@ If an earlier installation reports `column reference "code" is ambiguous` when s
 ### Multiplayer UNO
 
 Run `supabase/uno_multiplayer.sql` after `cards_social.sql` for a new installation. Existing installations that ran the earlier multiplayer script can run `supabase/uno_waiting_leave.sql` to enable leaving the waiting room. The multiplayer script already includes that function update. The room supports 2–6 players and validates turns on the server. Notifications and vibration require an open application; browser and device support for vibration varies.
+
+### Timers, reconnect and rematch
+
+Run `supabase/uno_reconnect_timer.sql` once after `uno_multiplayer.sql`. It adds server-owned deadlines, timeout moves and unanimous rematch voting. Timeouts are processed when a client polls the room. Reconnect uses the room ID saved in the same browser and the authenticated account.

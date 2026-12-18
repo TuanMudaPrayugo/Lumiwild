@@ -117,3 +117,6 @@ Use Desa or the notification bell to open Teman. Send a friend request by ID or 
 
 ### Multiplayer UNO
 Invite up to five accepted friends to a room for 2–6 players. Invitees receive an in-app notification and join the waiting room. The host starts when at least two players have joined. Turn indicators and a victory celebration appear at the table. Turn vibration uses the browser's vibration API when supported and permitted. The Teman menu replaces Desa in navigation.
+
+### UNO reconnect and timed rounds
+Online UNO rooms restore after sign-in on the same browser. Hosts select a 30–120 second turn limit. When a turn expires, the server plays one turn for that seat on the next room poll. Players can vote for a rematch after a result. A new deal starts when everyone votes. Card actions and timeouts appear on the table.

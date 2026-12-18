@@ -622,3 +622,19 @@ body.habitat-home .care-home{display:flex;align-items:center;justify-content:cen
 @keyframes celebratePop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
 @keyframes trophyBob{to{transform:translateY(-7px) rotate(5deg)}}
 @media(prefers-reduced-motion:reduce){.confetti i,.celebration-card,.celebration-card>span,.uno-player.current{animation:none!important}.confetti{display:none}}
+
+.uno-timer-select{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-weight:700;margin:12px 0}
+.uno-timer-select select{font:inherit;padding:8px 12px;border:1px solid #afc5a8;border-radius:10px;background:#f8faed;color:#31533c}
+.uno-clock{align-self:center;border:1px solid #b6d5ad;background:#143d30a8;color:#eff6d9;border-radius:25px;padding:6px 14px;font-variant-numeric:tabular-nums;font-weight:700}
+.uno-clock.urgent{background:#8b3c31;color:#fff2dc;border-color:#f3ac78}
+.uno-event{display:flex;align-items:center;justify-content:center;gap:10px;min-height:42px;color:#e2efda;font-size:13px;animation:eventIn .28s ease-out}
+.uno-event .uno-face{width:27px;border-width:2px;border-radius:5px;box-shadow:none}
+.uno-event .uno-oval b{font-size:14px}.uno-event .uno-corner{font-size:6px}
+.event-deck{display:grid;place-items:center;width:27px;height:36px;border:2px solid #f8edc9;border-radius:5px;background:#a87145;color:#fff0c0;animation:drawCard .4s ease-out}
+.event-card{animation:throwCard .42s ease-out both}
+@keyframes throwCard{from{transform:translate(-24px,18px) rotate(-18deg) scale(.7);opacity:.2}to{transform:none;opacity:1}}
+@keyframes drawCard{from{transform:translateY(-14px) rotate(15deg);opacity:.3}to{transform:none;opacity:1}}
+@keyframes eventIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.celebration-card .center-row{justify-content:center;margin-top:12px}
+@media(prefers-reduced-motion:reduce){.uno-event,.event-card,.event-deck{animation:none!important}}
+.uno-offline{padding:10px 14px;border-radius:12px;background:#854235;color:#fff2dc;text-align:center;font-size:13px}

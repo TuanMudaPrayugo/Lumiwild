@@ -17,7 +17,7 @@ function celebration(winner,action){
  return '<div class="uno-celebration" role="status"><div class="confetti" aria-hidden="true">'+Array.from({length:28},(_,i)=>'<i style="--i:'+i+';--x:'+((i*37)%100)+'%"></i>').join('')+'</div><div class="celebration-card"><span>🏆</span><h2>'+(winner?esc(winner)+' menang!':'Permainan seri')+'</h2>'+btn(action,'Selesai')+'</div></div>';
 }
 export function createGameCenter({render,isHere,getUser,getPet,account,goGames,getCatalog=()=>[],getReady=()=>true,onInbox=()=>{},notify=()=>{},callSocial=social,callUno=unoRpc}){
- let tab='arcade',setup=null,local=null,extra=null,online=null,profile=null,profileUser=null,busy=false,error='',pendingWild=null,botTimer=null,polling=false,requestSeq=0,inviteGame=null,inboxKeys=null,lastInboxPoll=0,unoRooms=[],unoRoom=null,unoPending=null,unoPolling=false,unoInviteCodes=[];
+ let tab='arcade',setup=null,local=null,extra=null,online=null,profile=null,profileUser=null,busy=false,error='',pendingWild=null,botTimer=null,polling=false,requestSeq=0,inviteGame=null,inboxKeys=null,lastInboxPoll=0,unoRooms=[],unoRoom=null,unoPending=null,unoPolling=false,unoInviteCodes=[],unoClockOffset=0,restoreAttempted=false,unoOffline=false;
  const inboxItems=p=>[...(p?.requests||[]).map(r=>'friend:'+r.code),...(p?.tables||[]).filter(t=>t.incoming).map(t=>'game:'+t.id),...unoRooms.filter(t=>t.incoming).map(t=>'uno:'+t.id)];
  function publish(p){
   profile=p;const keys=inboxItems(p);
@@ -26,7 +26,7 @@ export function createGameCenter({render,isHere,getUser,getPet,account,goGames,g
  }
  const unread=()=>inboxItems(profile).length;
  const refresh=()=>{if(isHere())render();};
- const resetUser=()=>{const id=getUser()?.id||null;if(id!==profileUser){profileUser=id;profile=null;online=null;error='';requestSeq++;busy=false;inboxKeys=null;inviteGame=null;unoRooms=[];unoRoom=null;unoPending=null;unoInviteCodes=[];onInbox(0);}};
+ const resetUser=()=>{const id=getUser()?.id||null;if(id!==profileUser){profileUser=id;profile=null;online=null;error='';requestSeq++;busy=false;inboxKeys=null;inviteGame=null;unoRooms=[];unoRoom=null;unoPending=null;unoInviteCodes=[];unoClockOffset=0;restoreAttempted=false;unoOffline=false;onInbox(0);}};
  async function request(op,payload={},kind='profile'){
   resetUser();if(!profileUser||busy)return false;const id=profileUser,seq=++requestSeq;busy=true;error='';refresh();
   try{
@@ -45,7 +45,8 @@ export function createGameCenter({render,isHere,getUser,getPet,account,goGames,g
   resetUser();if(!profileUser||!getReady()||busy||polling||document.visibilityState==='hidden')return;
   if(!force&&!online&&Date.now()-lastInboxPoll<10000)return;
   lastInboxPoll=Date.now();
-  if(!profile){error='';await ensure();return;}
+  if(!profile){error='';await ensure();if(profile)await restoreUno();return;}
+  await restoreUno();
   polling=true;const id=profileUser,tableId=online?.id;
   try{
    const [p,rooms]=await Promise.all([callSocial('friends'),callUno('list').catch(()=>unoRooms)]);
@@ -135,7 +136,7 @@ export function createGameCenter({render,isHere,getUser,getPet,account,goGames,g
   if(!profile)return '<section class="panel"><p>Memuat teman…</p></section>';
   const adding=tab==='unoMore';
   return '<section class="panel uno-invite-panel"><h2>Undang pemain UNO</h2><p>Pilih 1–5 teman. Mereka akan menerima notifikasi dan dapat masuk ke ruang tunggu.</p>'+
-   (profile.friends.length?'<form data-center-form="uno"><div class="uno-friend-list">'+profile.friends.filter(f=>!adding||!unoInviteCodes.includes(f.code)).map(f=>'<label><input type="checkbox" name="codes" value="'+esc(f.code)+'" '+(unoInviteCodes.includes(f.code)?'checked':'')+'> <span>'+esc(f.name)+'</span></label>').join('')+'</div><button class="primary" type="submit">'+(adding?'Kirim undangan tambahan':'Buat ruang & kirim undangan')+'</button></form>':'<p>Tambahkan teman terlebih dahulu dan tunggu persetujuan.</p><button class="secondary" data-page="friends">Tambah teman</button>')+
+   (profile.friends.length?'<form data-center-form="uno">'+(adding?'':'<label class="uno-timer-select">Waktu per giliran <select name="seconds"><option value="30">30 detik</option><option value="45" selected>45 detik</option><option value="60">60 detik</option><option value="90">90 detik</option><option value="120">120 detik</option></select></label>')+'<div class="uno-friend-list">'+profile.friends.filter(f=>!adding||!unoInviteCodes.includes(f.code)).map(f=>'<label><input type="checkbox" name="codes" value="'+esc(f.code)+'" '+(unoInviteCodes.includes(f.code)?'checked':'')+'> <span>'+esc(f.name)+'</span></label>').join('')+'</div><button class="primary" type="submit">'+(adding?'Kirim undangan tambahan':'Buat ruang & kirim undangan')+'</button></form>':'<p>Tambahkan teman terlebih dahulu dan tunggu persetujuan.</p><button class="secondary" data-page="friends">Tambah teman</button>')+
    btn(adding?'unoReturn':'unoBack','Kembali')+'</section>';
  }
  function unoRoomView(){
@@ -146,25 +147,53 @@ export function createGameCenter({render,isHere,getUser,getPet,account,goGames,g
    '<div class="center-row">'+(r.host?btn('unoStart','▶ Mulai permainan',r.members.length<2?'disabled':'')+btn('unoMore','＋ Undang teman lagi',r.invited.length>=5?'disabled':'')+btn('unoClose','Tutup ruang'):btn('unoLeave','Keluar ruang')+btn('unoBack','Kembali'))+'</div></section>';
   const hand=r.hand||[],hands=Array.from({length:r.members.length},()=>[]);if(r.seat!==null)hands[r.seat]=hand;
   const pseudo={game:'uno',hands,turn:r.turn,discard:r.top?[r.top]:[],color:r.color,drawn:r.drawn,winner:r.winner};
-  const done=r.status==='finished',turn=r.turn===r.seat&&!done,legal=turn?moves(pseudo,r.seat):[];
+  const done=r.status==='finished',turn=r.turn===r.seat&&!done&&!unoOffline,legal=turn?moves(pseudo,r.seat):[];
   const winner=r.winner>=0?r.members[r.winner]?.name:null;
   return '<section class="card-table game-table-uno multiplayer-uno"><div class="table-heading"><div><small>UNO ONLINE · '+r.members.length+' PEMAIN</small><h2>UNO</h2></div>'+btn('unoBack','Kembali')+'</div>'+
    '<div class="uno-players">'+r.members.map((m,i)=>'<div class="uno-player '+(!done&&r.turn===i?'current':'')+'"><b>'+esc(m.name)+(i===r.seat?' (Kamu)':'')+'</b><small>'+m.count+' kartu</small></div>').join('')+'</div>'+
+   (unoOffline?'<p class="uno-offline" role="status">Koneksi terputus. Meja tersimpan, mencoba menyambung kembali…</p>':'')+
+   (!done?'<div class="uno-clock" role="timer">◷ <b data-uno-clock>'+secondsLeft(r)+'</b> dtk</div>':'')+
    '<div class="table-board">'+(r.top?card(r.top):'')+'<span class="table-color">Warna aktif <b class="color-dot dot-'+esc(r.color)+'"></b> '+esc(names[r.color]||'')+'</span></div>'+
-   '<p class="table-turn" role="status">'+(done?(winner?'🏆 '+esc(winner)+' menang!':'Seri'):turn?'● Giliranmu':'Giliran '+esc(r.members[r.turn]?.name||'pemain lain'))+'</p>'+
+   eventMarkup(r)+'<p class="table-turn" role="status">'+(done?(winner?'🏆 '+esc(winner)+' menang!':'Seri'):turn?'● Giliranmu':'Giliran '+esc(r.members[r.turn]?.name||'pemain lain'))+'</p>'+
    (unoPending!==null?'<div class="wild-picker"><b>Pilih warna</b><div class="center-row">'+colors.map(c=>btn('unoColor',names[c],'data-color="'+c+'"')).join('')+btn('unoCancelColor','Batal')+'</div></div>':'')+
    '<div class="hand-heading"><b>Tanganmu</b><small>'+hand.length+' kartu</small></div><div class="table-hand">'+hand.map((c,i)=>'<button type="button" class="hand-card '+(legal.some(m=>m.index===i)?'playable':'')+'" data-center="unoPlay" data-index="'+i+'" '+(legal.some(m=>m.index===i)?'':'disabled')+'>'+card(c)+'</button>').join('')+'</div>'+
    '<label class="uno-check"><input type="checkbox" id="call-uno" checked> Serukan UNO saat tersisa satu kartu</label><div class="table-actions">'+
    btn('unoDraw','＋ Ambil kartu',turn&&!legal.length&&!r.drawn&&(r.deckCount>0||r.canRecycle)?'':'disabled')+
    btn('unoPass','Lewati giliran',turn&&!legal.length&&(r.drawn||(!r.deckCount&&!r.canRecycle))?'':'disabled')+'</div>'+
-   (done?'<div class="uno-celebration" role="status"><div class="confetti" aria-hidden="true">'+Array.from({length:28},(_,i)=>'<i style="--i:'+i+';--x:'+((i*37)%100)+'%"></i>').join('')+'</div><div class="celebration-card"><span>🏆</span><h2>'+(winner?esc(winner)+' menang!':'Permainan seri')+'</h2>'+btn('unoBack','Selesai')+'</div></div>':'')+'</section>';
+   (done?'<div class="uno-celebration" role="status"><div class="confetti" aria-hidden="true">'+Array.from({length:28},(_,i)=>'<i style="--i:'+i+';--x:'+((i*37)%100)+'%"></i>').join('')+'</div><div class="celebration-card"><span>🏆</span><h2>'+(winner?esc(winner)+' menang!':'Permainan seri')+'</h2>'+
+   '<p>Rematch '+Number(r.votes||0)+' / '+r.members.length+' pemain</p><div class="center-row">'+
+   btn('unoRematch',r.voted?'Menunggu teman…':'Rematch',r.voted?'disabled':'')+btn('unoBack','Tutup')+'</div></div></div>':'')+'</section>';
  }
  function buzz(){
   try{if(typeof navigator!=='undefined'&&typeof navigator.vibrate==='function')navigator.vibrate([160,70,160]);}catch{}
  }
+ const roomStorageKey=()=>getUser()?.id?'lumiwild-uno-room-'+getUser().id:null;
+ function rememberUno(id){try{const key=roomStorageKey();if(key){if(id)localStorage.setItem(key,id);else localStorage.removeItem(key);}}catch{}}
+ async function restoreUno(){
+  if(restoreAttempted||!getUser()||!profile||busy)return;
+  restoreAttempted=true;
+  const uid=getUser()?.id;let id;try{id=localStorage.getItem(roomStorageKey());}catch{return;}
+  if(!id)return;
+  try{const r=await callUno('view',{id});
+   if(getUser()?.id!==uid||busy||unoRoom)return;
+   if(!['waiting','active','finished'].includes(r.status)){rememberUno(null);return;}
+   setUno(r);tab='unoRoom';goGames();refresh();
+  }catch(e){if(/Room unavailable|invalid input syntax/i.test(e.message))rememberUno(null);else restoreAttempted=false;}
+ }
  function setUno(r){
-  const prev=unoRoom;unoRoom=r;unoPending=null;
+  const prev=unoRoom;unoRoom=r;unoPending=null;unoOffline=false;
+  if(r?.serverNow)unoClockOffset=Date.now()-Date.parse(r.serverNow);
+  if(r?.id)rememberUno(r.id);
   if(r?.status==='active'&&r.turn===r.seat&&(prev?.id!==r.id||prev.status!=='active'||prev.turn!==r.turn))buzz();
+ }
+ function secondsLeft(r){return r?.deadline?Math.max(0,Math.ceil((Date.parse(r.deadline)-(Date.now()-unoClockOffset))/1000)):0;}
+ function eventMarkup(r){
+  const e=r.event;if(!e||e.type==='start')return '';
+  const who=esc(r.members[e.by]?.name||'Pemain');
+  const action=e.type==='play'?'memainkan kartu':e.type==='draw'?'mengambil kartu':'melewati giliran';
+  const effect=r.members[e.by]?.count===1?' · UNO!':e.card?.endsWith(':reverse')?' Arah dibalik ↻':e.card?.endsWith(':skip')?' Giliran dilewati':e.card?.endsWith(':draw2')?' +2':e.card?.endsWith(':draw4')?' +4':'';
+  return '<div class="uno-event" role="status">'+(e.card?'<span class="event-card">'+card(e.card)+'</span>':'<span class="event-deck">▤</span>')+
+   '<span>'+who+' '+action+esc(effect)+(e.auto?' · Bot menggantikan giliran':'')+'</span></div>';
  }
  async function unoAction(op,payload={}){
   if(!getUser()){account();return;}if(busy)return;
@@ -173,20 +202,26 @@ export function createGameCenter({render,isHere,getUser,getPet,account,goGames,g
    const r=await callUno(op,payload);
    if(op==='invite')unoInviteCodes=[...new Set([...unoInviteCodes,...(payload.codes||[])])];
    if(op==='decline'){/* inbox refresh below */}
-   else if(op==='close'||op==='leave'){unoRoom=null;tab='cards';}
-   else {setUno(r);tab='unoRoom';setup=null;inviteGame=null;goGames();}
+   else if(op==='close'||op==='leave'){unoRoom=null;rememberUno(null);tab='cards';}
+   else {
+    const next=r?.rematchId?await callUno('view',{id:r.rematchId}):r;
+    setUno(next);tab='unoRoom';setup=null;inviteGame=null;goGames();
+   }
    unoRooms=await callUno('list');if(profile)publish(profile);
   }catch(e){error=translate(e.message);notify(error,true);}
   finally{busy=false;refresh();}
  }
  async function pollUno(){
-  if(!unoRoom||unoRoom.status==='finished'||unoRoom.status==='closed'||busy||unoPolling)return;
+  if(!unoRoom||unoRoom.status==='closed'||busy||unoPolling)return;
   unoPolling=true;const id=unoRoom.id;
   try{const r=await callUno('view',{id});if(unoRoom?.id!==id||busy)return;
+   if(unoOffline){unoOffline=false;refresh();}
+   if(r.rematchId){const next=await callUno('view',{id:r.rematchId});if(unoRoom?.id===id){setUno(next);refresh();}return;}
    if(r.version!==unoRoom.version||r.status!==unoRoom.status){setUno(r);refresh();}
-  }catch{}finally{unoPolling=false;}
+  }catch{if(!unoOffline&&unoRoom?.id===id){unoOffline=true;refresh();}}finally{unoPolling=false;}
  }
  setInterval(pollUno,1800);
+ setInterval(()=>{const clock=typeof document!=='undefined'?document.querySelector('[data-uno-clock]'):null;if(clock&&unoRoom){const n=secondsLeft(unoRoom);clock.textContent=String(n);clock.closest('.uno-clock')?.classList.toggle('urgent',n<=10);}},1000);
  function unoMove(move){if(unoRoom)unoAction('move',{id:unoRoom.id,version:unoRoom.version,move});}
  function play(move){
   if(online){request('move',{id:online.id,version:online.version,move},'table');return;}
@@ -221,11 +256,12 @@ export function createGameCenter({render,isHere,getUser,getPet,account,goGames,g
    case 'unoDecline':unoAction('decline',{id:b.dataset.id});return;
    case 'unoOpen':unoAction('view',{id:b.dataset.id});return;
    case 'unoStart':unoAction('start',{id:unoRoom.id});return;
+   case 'unoRematch':unoAction('rematch',{id:unoRoom.id});return;
    case 'unoLeave':unoAction('leave',{id:unoRoom.id});return;
    case 'unoClose':if(confirm('Tutup ruang tunggu?'))unoAction('close',{id:unoRoom.id});return;
    case 'unoMore':tab='unoMore';refresh();return;
    case 'unoReturn':tab='unoRoom';goGames();refresh();return;
-   case 'unoBack':if(['finished','closed'].includes(unoRoom?.status))unoRoom=null;unoPending=null;tab='cards';refresh();return;
+   case 'unoBack':if(['finished','closed'].includes(unoRoom?.status)){unoRoom=null;rememberUno(null);}unoPending=null;tab='cards';refresh();return;
    case 'unoCancelColor':unoPending=null;refresh();return;
    case 'unoPlay':{const index=Number(b.dataset.index);if(unoRoom?.hand[index]?.startsWith('W:')){unoPending=index;refresh();return;}unoMove({type:'play',index,uno:document.querySelector('#call-uno')?.checked??true});return;}
    case 'unoColor':{const index=unoPending;unoPending=null;if(index!==null)unoMove({type:'play',index,color:b.dataset.color,uno:document.querySelector('#call-uno')?.checked??true});return;}
@@ -254,7 +290,7 @@ export function createGameCenter({render,isHere,getUser,getPet,account,goGames,g
   if(f.dataset.centerForm==='uno'){
    const codes=new FormData(f).getAll('codes');if(!codes.length||codes.length>5){notify('Pilih 1–5 teman.',true);return;}
    if(tab==='unoMore'){unoAction('invite',{id:unoRoom.id,codes});}
-   else {unoInviteCodes=codes;unoAction('create',{codes});}return;
+   else {unoInviteCodes=codes;unoAction('create',{codes,seconds:Number(new FormData(f).get('seconds'))||45});}return;
   }
   request('request',{code:new FormData(f).get('code')}).then(ok=>{if(ok)notify('Permintaan teman dikirim.');});}
  document.addEventListener('click',click,true);document.addEventListener('submit',submit,true);
