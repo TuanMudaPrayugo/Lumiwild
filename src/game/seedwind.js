@@ -14,12 +14,26 @@ function random(s){s.seed=(Math.imul(s.seed,1664525)+1013904223)>>>0;return s.se
 const object=(kind,at,x,extra={})=>({kind,at,x,...extra});
 export function runnerBiome(s){return habitats.reduce((i,h,n)=>s.groves>=h.threshold?n:i,0);}
 export function runnerSwipe(dx,dy,width=390){
- const limit=clamp(width*.045,16,32);
+ // Short, decisive gestures feel immediate on narrow phones while still ignoring taps.
+ const limit=clamp(width*.035,12,24);
  if(Math.max(Math.abs(dx),Math.abs(dy))<limit)return null;
- return Math.abs(dx)>Math.abs(dy)?dx>0?'right':'left':dy>0?'slide':'jump';
+ return Math.abs(dx)>Math.abs(dy)*.82?dx>0?'right':'left':dy>0?'slide':'jump';
+}
+export function runnerDifficulty(s){
+ const distance=Math.max(0,Number(s?.distance)||0);
+ if(distance>=1000)return {tier:4,name:'Liar',spacing:68};
+ if(distance>=650)return {tier:3,name:'Intens',spacing:73};
+ if(distance>=350)return {tier:2,name:'Cepat',spacing:79};
+ if(distance>=160)return {tier:1,name:'Lincah',spacing:85};
+ return {tier:0,name:'Pemanasan',spacing:92};
 }
 function block(s,at){
+ const difficulty=runnerDifficulty({distance:at}),tier=difficulty.tier;
  const lane=random(s)<.5?0:2,side=RUNNER_LANES[lane],opposite=-side;
+ // A visible reward trail teaches the safest route. Diamonds stay rare and valuable.
+ for(let n=0;n<3;n++)s.objects.push(object('coin',at+3+n*5,side));
+ if(s.block>0&&s.block%5===0)s.objects.push(object('diamond',at+17,opposite,{air:tier>1}));
+ if(s.block>0&&s.block%7===0)s.objects.push(object('shield',at+56,0));
  s.objects.push(object('seed',at,side),object('seed',at+7,side),object('seed',at+14,side));
  // Obstacles have distinct silhouettes: roots jump, tall thorns sidestep, low canopies slide.
  const obstacle=['root','branch','bramble'][Math.floor(random(s)*3)];
@@ -27,25 +41,29 @@ function block(s,at){
  if(s.block%2===0){s.objects.push(object('seed',at+43,opposite,{air:true}),object('wind',at+50,opposite));}
  else{s.objects.push(object('branch',at+43,0,{width:.23}),object('seed',at+50,opposite));}
  s.objects.push(object('grove',at+62,opposite,{width:.28}));
- if(s.block>2)s.objects.push(object('bramble',at+74,opposite,{width:.25}));
+ if(tier>=1)s.objects.push(object('root',at+38,opposite,{width:.23}));
+ if(tier>=2)s.objects.push(object('branch',at+53,side,{width:.23}));
+ if(tier>=3)s.objects.push(object('bramble',at+69,0,{width:.25}));
+ if(tier>=4)s.objects.push(object(s.block%2?'root':'branch',at+76,opposite,{width:.23}));
  s.block++;
 }
-function fill(s){while(s.nextBlock<s.distance+RUNNER_LOOKAHEAD){block(s,s.nextBlock);s.nextBlock+=90;}}
+function fill(s){while(s.nextBlock<s.distance+RUNNER_LOOKAHEAD){const at=s.nextBlock;block(s,at);s.nextBlock+=runnerDifficulty({distance:at}).spacing;}}
 export function createRunner(seed=Math.floor(Math.random()*4294967296),now=Date.now()){
- const s={version:2,seed:seed>>>0,started:now,distance:0,elapsed:0,lane:1,x:0,vx:0,height:0,vy:0,glide:1,jumpHeld:false,slide:0,jumpBuffer:0,lives:3,invulnerable:0,boost:0,carried:0,collected:0,groves:0,combo:0,bestCombo:0,paused:false,done:false,reason:'',message:'Kumpulkan tiga benih cahaya, lalu pulihkan lingkar taman.',flash:0,block:0,nextBlock:96,objects:[]};
+ const s={version:3,seed:seed>>>0,started:now,distance:0,elapsed:0,lane:1,x:0,vx:0,height:0,vy:0,glide:1,jumpHeld:false,slide:0,jumpBuffer:0,lives:3,invulnerable:0,boost:0,carried:0,collected:0,runCoins:0,diamonds:0,shields:0,groves:0,combo:0,bestCombo:0,paused:false,done:false,reason:'',message:'Kumpulkan tiga benih cahaya, lalu pulihkan lingkar taman.',flash:0,block:0,nextBlock:96,objects:[]};
  // Safe straight opening, then optional paths with visibly staggered challenges.
  s.objects.push(object('seed',12,0),object('seed',19,0),object('seed',26,0),object('root',34,.66,{width:.23}),object('grove',43,0,{width:.28}),object('seed',53,-.66),object('seed',61,-.66),object('wind',69,-.66),object('branch',78,-.66,{width:.23}),object('bramble',87,.66,{width:.25}));
  fill(s);return s;
 }
 // Upgrade an unfinished v3.1 session without discarding distance, collected items or rewards.
 export function upgradeRunner(s){
- if(!s||s.version===2)return s;
- s.version=2;s.lane=nearest(s.x||0);s.x=RUNNER_LANES[s.lane];s.vx=0;s.slide=0;s.jumpBuffer=0;s.jumpHeld=false;
+ if(!s||s.version===3)return s;
+ s.version=3;s.lane=nearest(s.x||0);s.x=RUNNER_LANES[s.lane];s.vx=0;s.slide=0;s.jumpBuffer=0;s.jumpHeld=false;
+ s.runCoins=Math.max(0,Number(s.runCoins)||0);s.diamonds=Math.max(0,Number(s.diamonds)||0);s.shields=Math.max(0,Number(s.shields)||0);
  for(const o of s.objects||[]){o.x=RUNNER_LANES[nearest(o.x)];if(o.width)o.width=o.kind==='grove'?.28:.23;}
  return s;
 }
-export function runnerSpeed(s){return Math.min(23,9.4+Math.floor(s.distance/130)*.85)+(s.boost>0?2.5:0);}
-export function runnerScore(s){return Math.floor(s.distance)+s.collected*12+s.groves*120+s.bestCombo*15;}
+export function runnerSpeed(s){return Math.min(27,9.4+Math.floor(s.distance/115)*.82)+(s.boost>0?2.5:0);}
+export function runnerScore(s){return Math.floor(s.distance)+s.collected*12+s.groves*120+s.bestCombo*15+(s.runCoins||0)*8+(s.diamonds||0)*80+(s.shields||0)*25;}
 export function finishRunner(s,reason='return'){if(s.done)return s;s.done=true;s.paused=true;s.reason=reason;s.message=reason==='lives'?'Energi pelindung habis. Bawa pulang hasil perjalanan!':'Pet kembali membawa hasil perjalanan.';return s;}
 function event(s,message){s.message=message;s.flash=1.35;}
 export function runnerCommand(s,command){
@@ -57,6 +75,9 @@ export function runnerCommand(s,command){
 }
 function collide(s,o){
  const d=Math.abs(s.x-o.x);
+ if(o.kind==='coin'&&d<.29&&(o.air?s.height>.25:s.height<1.1)){s.runCoins++;s.combo++;s.bestCombo=Math.max(s.bestCombo,s.combo);event(s,'Koin daun ditemukan! 🪙');return;}
+ if(o.kind==='diamond'&&d<.29&&(o.air?s.height>.25:s.height<1.1)){s.diamonds++;s.combo+=2;s.bestCombo=Math.max(s.bestCombo,s.combo);event(s,'Berlian langka ditemukan! 💎');return;}
+ if(o.kind==='shield'&&d<.30){s.shields++;s.lives=Math.min(3,s.lives+1);s.invulnerable=Math.max(s.invulnerable,.8);event(s,'Pelindung embun aktif! 🛡️');return;}
  if(o.kind==='seed'&&d<.29&&(o.air?s.height>.29:s.height<1.1)){
   s.collected++;s.carried=Math.min(12,s.carried+1);s.combo++;s.bestCombo=Math.max(s.bestCombo,s.combo);event(s,'Benih cahaya ditemukan!');return;
  }
@@ -77,7 +98,7 @@ export function stepRunner(s,input,delta){
  const dt=clamp(Number(delta)||0,0,.1);if(!dt)return s;
  for(const command of input?.commands||[])runnerCommand(s,command);
  const old=s.distance;s.elapsed+=dt;s.invulnerable=Math.max(0,s.invulnerable-dt);s.boost=Math.max(0,s.boost-dt);s.flash=Math.max(0,s.flash-dt);
- const target=RUNNER_LANES[s.lane];s.x+=(target-s.x)*Math.min(1,dt*16);if(Math.abs(target-s.x)<.007)s.x=target;
+ const target=RUNNER_LANES[s.lane];s.x+=(target-s.x)*Math.min(1,dt*25);if(Math.abs(target-s.x)<.007)s.x=target;
  s.slide=Math.max(0,s.slide-dt);
  if(s.jumpBuffer>0&&s.height<=0){s.vy=3.8;s.height=.015;s.jumpBuffer=0;}
  else s.jumpBuffer=Math.max(0,s.jumpBuffer-dt);
@@ -90,6 +111,6 @@ export function stepRunner(s,input,delta){
  return s;
 }
 export function runnerReward(s){
- if(!s?.done||s.collected<1)return {xp:0,coins:0,seeds:0};
- return {xp:Math.min(180,s.collected*2+s.groves*16+Math.floor(s.distance/100)*4),coins:Math.min(130,s.collected*2+s.groves*10),seeds:Math.min(8,s.groves)};
+ if(!s?.done||(!(s.collected>0)&&!(s.runCoins>0)&&!(s.diamonds>0)))return {xp:0,coins:0,seeds:0,diamonds:0};
+ return {xp:Math.min(180,s.collected*2+s.groves*16+Math.floor(s.distance/100)*4),coins:Math.min(180,s.collected*2+s.groves*10+(s.runCoins||0)),seeds:Math.min(8,s.groves),diamonds:Math.min(3,s.diamonds||0)};
 }

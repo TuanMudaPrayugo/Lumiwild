@@ -7,7 +7,7 @@ import {workshopView} from './ui/workshopView.js';
 import {reactionMarkup,reactionSpeech} from './ui/petReactions.js';
 import './ui/eyeTracking.js';
 import {templatePet} from './ui/templatePet.js';
-import {stepRunner,runnerSwipe,upgradeRunner,runnerBiome,runnerScore,runnerSpeed,habitats} from './game/seedwind.js';
+import {stepRunner,runnerSwipe,upgradeRunner,runnerBiome,runnerDifficulty,runnerScore,runnerSpeed,habitats} from './game/seedwind.js';
 import {runnerBanner,runnerPage,drawSeedwind} from './ui/seedwindView.js';
 import {arcadeZones,stepArcade,WIDTH,HEIGHT} from './game/arcade.js';
 import {arcadeView,drawArcade} from './ui/arcadeView.js';
@@ -239,15 +239,15 @@ function runnerFrame(t){
  if(!r||r.done||r.paused){drawSeedwind(c,r,state.kind);runnerAt=t;return;}
  if($('#modal')?.open||document.hidden){pauseRunner();runnerAt=t;return;}
  const commands=runnerCommands.splice(0);
- const collection=r.collected,groves=r.groves,lives=r.lives;
+ const collection=r.collected,coins=r.runCoins,diamonds=r.diamonds,groves=r.groves,lives=r.lives;
  stepRunner(r,{commands},Math.min(.1,(t-runnerAt)/1000));runnerAt=t;
  if(r.done){state.updated=Date.now();persist();render();resetRunnerInput();ping(240);return;}
  drawSeedwind(c,r,state.kind);c.dataset.lane=String(r.lane);c.dataset.action=r.slide>0?'slide':r.height>0?'jump':'run';
  const set=(q,v)=>{const el=$(q);if(el)el.textContent=v;};
- set('[data-run-distance]',Math.floor(r.distance)+' m');set('[data-run-carried]',r.carried+' / 3');set('[data-run-groves]',r.groves);set('[data-run-lives]','♥'.repeat(r.lives)+'♡'.repeat(3-r.lives));set('[data-run-score]',runnerScore(r));set('[data-run-biome]',habitats[runnerBiome(r)].name);set('[data-run-speed]',runnerSpeed(r).toFixed(1)+' m/s');set('[data-run-glide-text]',Math.round(r.glide*100)+'%');
+ set('[data-run-distance]',Math.floor(r.distance)+' m');set('[data-run-carried]',r.carried+' / 3');set('[data-run-groves]',r.groves);set('[data-run-coins]',r.runCoins||0);set('[data-run-diamonds]',r.diamonds||0);set('[data-run-lives]','♥'.repeat(r.lives)+'♡'.repeat(3-r.lives));set('[data-run-score]',runnerScore(r));set('[data-run-biome]',habitats[runnerBiome(r)].name);set('[data-run-difficulty]',runnerDifficulty(r).name);set('[data-run-speed]',runnerSpeed(r).toFixed(1)+' m/s');set('[data-run-glide-text]',Math.round(r.glide*100)+'%');
  if($('[data-run-glide]'))$('[data-run-glide]').style.width=(r.glide*100)+'%';
  set('[data-run-message]',r.flash>0?r.message:(r.carried>=3?'Cari lingkar taman bercahaya!':'Kumpulkan benih cahaya.'));
- if(r.groves!==groves||r.collected!==collection||r.lives!==lives){ping(r.groves!==groves?720:r.lives!==lives?210:560);state.updated=Date.now();persist(false);}
+ if(r.groves!==groves||r.collected!==collection||r.runCoins!==coins||r.diamonds!==diamonds||r.lives!==lives){ping(r.diamonds!==diamonds?820:r.groves!==groves?720:r.lives!==lives?210:r.runCoins!==coins?640:560);state.updated=Date.now();persist(false);}
  if(t-runnerSaved>6500){runnerSaved=t;state.updated=Date.now();persist();}
 }
 requestAnimationFrame(runnerFrame);

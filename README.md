@@ -44,6 +44,8 @@ A separate original endless restoration runner. Enter from Habitat or Ekspedisi:
 - Travel across three clearly defined routes through the original winding magical woodland; a single swipe switches one route. No chase.
 - Gather three light seeds, then pass through a sanctuary ring while grounded to restore a garden. Each three restored gardens replenishes one protective heart (maximum three).
 - Swipe left or right to switch paths, up to jump, down to slide under low branches. Desktop: arrows or WASD (Space also jumps), mouse swipes, or optional on-screen controls. Full viewport play immediately hides the surrounding site UI; the fullscreen icon optionally hides browser chrome.
+- Difficulty increases across five distance bands. Speed rises, obstacle spacing shrinks, and advanced routes combine roots, low branches and thorn barriers while retaining a readable reward trail.
+- Runs contain leaf coins, rare diamonds and shield pickups alongside light seeds. Collected coins and up to three diamonds are paid into the regular game economy when the run is claimed.
 - Wind boosts, moving procedural scenery, four habitats revealed by restoration, speed that increases with distance, pause/resume, fullscreen, personal records, XP/coins/actual garden seeds awarded only after completion and claim.
 - The score and regular economy are client-side; the game is not a competitive server-verified leaderboard. Cloud sync uses existing save state; no database migration. Existing active runner sessions migrate to the new gesture layout while preserving progress. No third-party game artwork, names, levels, audio or characters are used.
 
