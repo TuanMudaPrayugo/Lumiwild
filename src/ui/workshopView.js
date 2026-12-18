@@ -12,9 +12,9 @@ export function workshopView(state,tab,heading){
    detail='<p class="recipe">'+Object.entries(r.cost).map(([id,n])=>items[id].icon+' '+(state.bag[id]||0)+'/'+n).concat(r.gems?['💎 '+(state.gems||0)+'/'+r.gems]:[]).join(' · ')+' → ×'+r.count+'</p>';
    button='<button class="primary full" data-type="craft" data-arg="'+k+'">Buat item</button>';
   }else if(v.category==='food'||['berry','soup'].includes(k)){
-   button='<button class="secondary full" data-type="feed" data-arg="'+k+'">Beri makan</button>';
+   button='<button class="secondary full" data-page="kitchen">Ke dapur</button>';
   }else if(k==='soap'){
-   button='<button class="secondary full" data-type="clean">Gunakan</button>';
+   button='<button class="secondary full" data-page="bath">Ke kamar mandi</button>';
   }else if(v.effect||['tea','tonic'].includes(k)){
    button='<button class="secondary full" data-type="use" data-arg="'+k+'">Gunakan</button>';
   }else if(decor(k)){

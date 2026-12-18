@@ -374,3 +374,106 @@ body.habitat-home footer,body.room-mode footer{display:none}
 .habitat-decor{position:absolute;left:16%;top:61%;font-size:clamp(30px,7dvh,58px);filter:drop-shadow(0 5px 3px #315f4733);pointer-events:none}
 .activity-stack{display:grid;gap:12px}
 .activity-stack .seedwind-banner,.activity-stack .event-panel{margin:0}
+
+/* Room backgrounds and centered stage follow the supplied game template. */
+body:not(.runner-mode) #app{
+ background:linear-gradient(180deg,#CBE8F6 0%,#E7F4E4 56%,#BFE0B2 56%,#A3CD94 100%);
+}
+body:not(.runner-mode) .cozy-hud{background:transparent}
+body.room-mode .room-bath{background:linear-gradient(180deg,#D2F1F0 0%,#EBF9F8 56%,#B5DFE2 56%,#96CBD0 100%)}
+body.room-mode .room-kitchen{background:linear-gradient(180deg,#FFE8D6 0%,#FFF3E6 56%,#E5C1A0 56%,#D4A983 100%)}
+body.room-mode .room-playroom{background:linear-gradient(180deg,#D9F2E6 0%,#EEF9F3 56%,#A9DFC4 56%,#88CCA9 100%)}
+body.room-mode .room-bedroom{background:linear-gradient(180deg,#524B7C 0%,#7168A3 56%,#453E6B 56%,#342E54 100%)}
+body.room-mode .room-bedroom.lights-off{background:linear-gradient(180deg,#1A1830 0%,#272344 56%,#1B1833 56%,#121024 100%)}
+body.habitat-home .habitat-stage{display:flex;flex-direction:column;align-items:center;justify-content:center}
+body.habitat-home .habitat-character{position:relative;left:auto;top:auto;transform:none;gap:8px;align-items:center}
+body.habitat-home .habitat-actions{position:relative;top:auto;left:auto;margin:10px 8px 0}
+body.room-mode .room-stage{position:relative;display:flex;align-items:center;justify-content:center}
+body.room-mode .room-character{position:relative;top:auto;height:auto;gap:8px;justify-content:center}
+body.room-mode .room-action{position:relative;top:auto;margin-top:12px}
+body.room-mode .room-stage:not(.care-room){flex-direction:column}
+.care-activity{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+ width:100%;min-width:0;text-align:center;color:#2f5d46;
+}
+.care-room .care-activity{height:100%;padding:48px 12px 12px}
+.care-speech{
+ position:relative;z-index:2;max-width:85%;background:#fffdf5;
+ border-radius:18px;padding:8px 16px;font-weight:700;font-size:14px;
+ box-shadow:0 3px 0 #557d5d30;
+}
+.care-target{
+ position:relative;width:clamp(150px,27dvh,224px);height:clamp(150px,27dvh,224px);
+ touch-action:none;cursor:grab;outline-offset:4px;user-select:none;
+}
+.care-pet-art{width:100%;height:100%;pointer-events:none}
+.care-particles{position:absolute;inset:0;pointer-events:none}
+.care-particles i{
+ position:absolute;left:var(--x);top:var(--y);width:var(--size);height:var(--size);
+ border-radius:50%;border:1px solid #ffffffed;
+ background:radial-gradient(circle at 30% 25%,#fff 0%,#e6faffd9 38%,#a7def2a8 100%);
+ box-shadow:0 2px 5px #69b0ca40;
+}
+.care-activity[data-phase="rinse"] .care-particles i{animation:foam-shimmer 1s infinite alternate}
+.care-tray{
+ max-width:min(570px,95%);background:#fffdf2e8;border:1px solid #ffffffb0;
+ border-radius:24px;padding:10px 13px;box-shadow:0 4px 0 #557d5d30;
+ display:flex;flex-direction:column;align-items:center;gap:7px;
+}
+.care-hint{font-size:12px;font-weight:600;line-height:1.35;color:#496653}
+.care-tools{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}
+.care-tools button,.care-room-links button{
+ border:1px solid #cadccc;background:#f5f9ed;color:#315e46;
+ border-radius:16px;padding:9px 12px;font-weight:700;font-size:13px;
+ touch-action:none;
+}
+.care-tools button.chosen{background:#d5eadb;border-color:#4b8462;box-shadow:inset 0 0 0 1px #4b8462}
+.care-meter{height:5px;background:#dce9d8;width:85%;border-radius:8px;overflow:hidden}
+.care-meter i{display:block;height:100%;background:#75a780;transition:width .12s}
+.care-hit .care-pet-art{animation:care-wiggle .32s ease}
+.care-finished .care-speech{background:#e4f2d6}
+.care-room-links{position:absolute;bottom:8%;display:flex;gap:8px;z-index:3}
+.care-room:has(.care-room-links) .care-activity{padding-bottom:55px}
+#modal:has(.care-activity){width:min(530px,calc(100% - 24px));padding:34px 14px 20px;background:linear-gradient(#d9f2e6 0%,#eef9f3 56%,#a9dfc4 56%,#88cca9 100%)}
+@keyframes care-wiggle{0%,100%{transform:rotate(0)}35%{transform:rotate(-6deg) scale(1.03)}70%{transform:rotate(6deg)}}
+@keyframes foam-shimmer{to{opacity:.65;transform:translateY(2px)}}
+@media(max-width:600px){
+ body:not(.runner-mode) .cozy-hud{display:grid;grid-template-columns:1fr auto;gap:5px 4px;padding:8px 9px 4px}
+ body:not(.runner-mode) .hud-pet{justify-self:start;grid-column:1;grid-row:1}
+ body:not(.runner-mode) .top-right{grid-column:2;grid-row:1;gap:4px}
+ body:not(.runner-mode) .hud-needs{grid-column:1 / -1;grid-row:2;justify-self:center;gap:6px;padding:4px 9px}
+ body:not(.runner-mode) .need-ring{width:30px;height:30px}
+ body:not(.runner-mode) .need-ring i{width:24px;height:24px}
+ body:not(.runner-mode) .hud-needs .need-ring:last-child{display:grid}
+ .care-room .care-activity{padding:45px 8px 8px;gap:6px}
+ .care-tray{padding:8px;max-width:90%}
+ .care-hint{font-size:11px}
+ .care-tools button,.care-room-links button{padding:8px;font-size:12px}
+ .care-room .room-arrow{z-index:3}
+ body.habitat-home .habitat-actions button{font-size:12px;padding:8px 10px}
+}
+@media(prefers-reduced-motion:reduce){.care-hit .care-pet-art,.care-activity[data-phase="rinse"] .care-particles i{animation:none}}
+.care-drag-ghost{position:fixed;z-index:10000;pointer-events:none;transform:translate(-50%,-70%);font-size:36px;filter:drop-shadow(0 3px 4px #345b4855)}
+.care-pop{position:absolute;left:45%;top:35%;font-size:22px;font-style:normal;animation:care-pop .7s ease-out forwards}
+@keyframes care-pop{to{transform:translateY(-55px) scale(1.25);opacity:0}}
+.care-activity[data-care-kind="walk"].care-hit .care-pet-art{animation:care-wiggle .32s ease}
+.care-activity[data-care-kind="train"].care-hit .care-pet-art{animation:pet-trick .5s ease}
+.care-activity[data-care-kind="feed"].care-hit .care-pet-art{animation:care-chew .3s ease}
+@keyframes care-chew{50%{transform:scale(1.04,.94)}}
+.garden-stage{position:relative;flex:1;display:flex;align-items:center;justify-content:center;min-height:0;background:linear-gradient(180deg,#BBE4FA 0%,#E6F5FD 50%,#96CE7B 50%,#78B35C 100%)}
+body.garden-mode .layout main{display:flex;padding:0}
+body.garden-mode footer{display:none}
+.garden-play{display:flex;flex-direction:column;align-items:center;gap:18px;width:85%}
+.garden-beds{display:flex;gap:10px;width:100%;justify-content:center}
+.garden-bed{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;width:30%;max-width:150px;height:clamp(100px,20dvh,160px);border:0;background:none}
+.bed-soil{position:absolute;bottom:26px;left:3%;width:94%;height:30%;border-radius:50%;background:radial-gradient(#a98865,#72573e);box-shadow:0 4px 0 #668d50;z-index:0}
+.bed-plant{position:relative;z-index:1;font-size:clamp(35px,8dvh,65px);line-height:1.3}
+.garden-bed small,.garden-bed .track{position:relative;z-index:1}
+.garden-bed small{background:#fffdf0;border-radius:10px;padding:3px 8px;font-weight:700}
+.garden-bed .track{width:70%;margin-top:3px}
+[data-garden-tool]{touch-action:none}
+.care-tools button.chosen{background:#d5eadb;border-color:#4b8462;box-shadow:inset 0 0 0 1px #4b8462}
+@media(prefers-reduced-motion:reduce){.care-pop{animation:none}}
+body.habitat-home .care-home{display:flex;align-items:center;justify-content:center}
+.care-home .care-activity{height:100%;padding:35px 10px 12px}
+.care-back{position:absolute;top:10px;left:12px;border:0;background:#fffdf2;border-radius:18px;padding:7px 12px;color:#315f47;font-weight:700;z-index:3}

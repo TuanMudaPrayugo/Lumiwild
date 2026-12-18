@@ -93,3 +93,9 @@ All menus share the habitat frame, HUD and navigation. Use the menu button in th
 The shop includes food, care items, materials and decorations. Crafting consumes the displayed ingredients and, for some recipes, diamonds. New and existing saves receive five starter diamonds once. Claim a daily mission, win an expedition, or reach every third new level to earn one diamond. Winning expeditions also award a regional material. Diamonds are a gameplay currency with no payment integration. Currency and inventory are stored in the existing schema-1 save; the local economy is client-side and is not a verified competitive balance.
 
 For the interface smoke test, run the dev server and then `node tests/world-ui.mjs` with Playwright Chromium installed. Set `CHROMIUM_PATH` or `BASE_URL` when needed.
+
+## Interactive care
+
+The room layout follows the supplied Lumiwild template. In the bathroom, select or drag soap, rub the pet until it foams, then select water and rinse. In the kitchen, select food and drag it to the pet or tap the feeding control three times. Play with the ball, stroke the pet, follow the training arrows, or swipe to walk. The garden supports selecting or dragging tools onto a plot. Keyboard controls are available alongside touch and mouse interactions.
+
+Care progress is temporary and rewards are applied on completion. Existing saves and inventory remain compatible.

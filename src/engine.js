@@ -98,12 +98,16 @@ function take(s,id,n=1){if((s.bag[id]||0)<n)throw Error('Persediaan tidak cukup.
 function add(s,id,n=1){s.bag[id]=(s.bag[id]||0)+n;}
 export function action(s,type,arg,now=Date.now()){
  advance(s,now);
- if(['feed','clean','play','pet','sleep','wake','use','rest','walk','talk','train'].includes(type)&&s.expedition)throw Error('Pet sedang berpetualang. Klaim hasil ekspedisi dahulu.');
- if(['feed','clean','play','pet','use','rest','walk','talk','train'].includes(type)&&s.sleeping)throw Error('Bangunkan pet terlebih dahulu.');
+ if(['feed','clean','bathComplete','play','pet','sleep','wake','use','rest','walk','talk','train'].includes(type)&&s.expedition)throw Error('Pet sedang berpetualang. Klaim hasil ekspedisi dahulu.');
+ if(['feed','clean','bathComplete','play','pet','use','rest','walk','talk','train'].includes(type)&&s.sleeping)throw Error('Bangunkan pet terlebih dahulu.');
  if(['feed','clean','play','pet','rest'].includes(type)){const last=s.lastActions[type]||0;if(now-last<2500)throw Error('Tunggu sebentar ya!');}
  let msg;
  switch(type){
  case 'feed': {let food=arg||'berry';if(!['berry','soup'].includes(food)&&items[food]?.category!=='food')throw Error('Pilih makanan.');if(s.stats.hunger>98)throw Error('Pet masih kenyang.');take(s,food);if(items[food]?.effect){for(const[k,v]of Object.entries(items[food].effect))adjust(s,k,v);}else{adjust(s,'hunger',food==='soup'?48:24);adjust(s,'mood',food==='soup'?8:3);}mark(s,'feed');gain(s,12,0,now);msg='Hmm, lezat!';break;}
+ case 'bathComplete': {
+  if(now-(s.lastActions.bathComplete||0)<30000)throw Error('Tunggu sebentar sebelum mandi lagi.');
+  take(s,'soap');s.stats.clean=100;adjust(s,'health',4);mark(s,'clean');gain(s,10,0,now);msg='Pet bersih dan segar!';break;
+ }
  case 'clean': if(s.stats.clean>98)throw Error('Pet sudah bersih.');take(s,'soap');adjust(s,'clean',40);adjust(s,'health',4);mark(s,'clean');gain(s,10,0,now);msg='Segar sekali!';break;
  case 'play': if(s.stats.energy<12)throw Error('Energi tidak cukup.');adjust(s,'mood',18);adjust(s,'energy',-12);adjust(s,'hunger',-5);s.bond+=3;mark(s,'play');gain(s,18,5,now);msg='Serunya bermain bersama!';break;
  case 'pet': if(s.lastActions.pet&&now-s.lastActions.pet<30000)throw Error('Beri waktu pet menikmati pelukan.');adjust(s,'mood',7);s.bond+=2;mark(s,'pet');gain(s,4,0,now);msg='Pet merasa disayangi.';break;
