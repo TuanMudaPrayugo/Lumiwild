@@ -1,0 +1,31 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createGameCenter} from '../src/ui/gameCenter.js';
+const flush=()=>new Promise(resolve=>setImmediate(resolve));
+test('UNO invitation lobby, turn vibration and winner celebration',async()=>{
+ const oldDoc=globalThis.document,oldInterval=globalThis.setInterval,oldForm=globalThis.FormData;
+ const oldNav=Object.getOwnPropertyDescriptor(globalThis,'navigator');
+ const events={},timers=[];let vibrations=0;
+ globalThis.document={visibilityState:'visible',addEventListener:(n,f)=>events[n]=f,querySelector:()=>null};
+ globalThis.setInterval=f=>{timers.push(f);return 0;};
+ globalThis.FormData=class{getAll(){return ['BBBB','CCCC'];}};
+ Object.defineProperty(globalThis,'navigator',{configurable:true,value:{vibrate:()=>{vibrations++;}}});
+ let room={id:'room',status:'waiting',host:true,seat:0,members:[{name:'A',count:0}],invited:[{name:'B',status:'pending'},{name:'C',status:'pending'}],version:0};
+ const calls=[];
+ const center=createGameCenter({render:()=>{},isHere:()=>true,getUser:()=>({id:'A'}),getPet:()=> 'A',account:()=>{},goGames:()=>{},
+  callSocial:async()=>({code:'AAAA',requests:[],tables:[],friends:[{code:'BBBB',name:'B'},{code:'CCCC',name:'C'}]}),
+  callUno:async(op,p)=>{calls.push([op,p]);if(op==='list')return [];if(op==='start')room={...room,status:'active',version:1,turn:1,hand:['R:3'],color:'R',top:'R:2',winner:null,members:[{name:'A',count:1},{name:'B',count:4},{name:'C',count:3}]};return room;}
+ });
+ function click(action,data={}){events.click({target:{closest:()=>({dataset:{center:action,...data}})},preventDefault(){},stopImmediatePropagation(){}});}
+ try{
+  await center.refreshInbox();click('unoSetup');await flush();
+  assert.match(center.view('games'),/Undang pemain UNO/);
+  events.submit({target:{closest:()=>({dataset:{centerForm:'uno'}})},preventDefault(){},stopImmediatePropagation(){}});await flush();
+  assert.deepEqual(calls.find(x=>x[0]==='create')[1].codes,['BBBB','CCCC']);
+  assert.match(center.view('games'),/Ruang tunggu UNO/);
+  click('unoStart');await flush();assert.match(center.view('games'),/Giliran B/);
+  room={...room,turn:0,version:2};await timers[1]();await flush();assert.equal(vibrations,1);
+  room={...room,status:'finished',winner:0,version:3};await timers[1]();await flush();
+  assert.match(center.view('games'),/uno-celebration/);assert.match(center.view('games'),/A menang/);
+ }finally{globalThis.document=oldDoc;globalThis.setInterval=oldInterval;globalThis.FormData=oldForm;if(oldNav)Object.defineProperty(globalThis,'navigator',oldNav);else delete globalThis.navigator;}
+});

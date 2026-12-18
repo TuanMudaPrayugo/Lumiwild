@@ -602,3 +602,23 @@ body.habitat-home .care-home{display:flex;align-items:center;justify-content:cen
 .center-social{margin-bottom:14px}
 .social-empty,.invite-context{background:#edf2df;padding:10px;border-radius:10px;margin:8px 0}
 .toast{z-index:1100!important}
+.uno-friend-list{display:grid;gap:8px;margin:14px 0}
+.uno-friend-list label,.uno-friend-list>div{display:flex;align-items:center;gap:10px;background:#e7efdf;border:1px solid #d2dfc8;border-radius:12px;padding:11px 14px;color:#294b38}
+.uno-friend-list input{width:19px;height:19px;accent-color:#305e48}
+.uno-lobby .center-row,.uno-invite-panel>button{margin-top:12px}
+.uno-players{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.uno-player{border:1px solid #bddbb84d;background:#153e3270;border-radius:13px;padding:8px 12px;display:grid;gap:3px;color:#f6f5dd}
+.uno-player small{color:#cce1c8;font-size:11px}
+.uno-player.current{border-color:#ffe391;box-shadow:0 0 0 2px #ffe39155;animation:turnPulse 1.4s ease-in-out infinite}
+@keyframes turnPulse{50%{box-shadow:0 0 0 5px #ffe39133}}
+.uno-celebration{position:fixed;inset:0;z-index:1100;display:grid;place-items:center;overflow:hidden;background:#15382ec9}
+.celebration-card{position:relative;z-index:2;background:#fff7d8;color:#31543b;text-align:center;border:3px solid #e5c46f;border-radius:25px;padding:28px 36px;box-shadow:0 12px 45px #10291e66;animation:celebratePop .55s cubic-bezier(.2,1.5,.4,1) both}
+.celebration-card>span{font-size:64px;display:block;animation:trophyBob 1s ease-in-out infinite alternate}
+.celebration-card h2{margin:8px 0 14px}
+.confetti{position:absolute;inset:0;pointer-events:none}
+.confetti i{position:absolute;left:var(--x);top:-15px;width:9px;height:15px;background:#f4c64e;border-radius:2px;animation:confettiFall 3s linear infinite;animation-delay:calc(var(--i) * -.13s)}
+.confetti i:nth-child(3n){background:#ef8173}.confetti i:nth-child(3n + 1){background:#76d7a4}.confetti i:nth-child(4n){background:#a6a1eb}
+@keyframes confettiFall{to{transform:translateY(110vh) rotate(600deg)}}
+@keyframes celebratePop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes trophyBob{to{transform:translateY(-7px) rotate(5deg)}}
+@media(prefers-reduced-motion:reduce){.confetti i,.celebration-card,.celebration-card>span,.uno-player.current{animation:none!important}.confetti{display:none}}

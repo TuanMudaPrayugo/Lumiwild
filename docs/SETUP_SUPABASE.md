@@ -52,3 +52,7 @@ For the domino table's public chain display, run `supabase/card_board_view.sql` 
 ### Existing installations: friend-code fix
 
 If an earlier installation reports `column reference "code" is ambiguous` when sending or accepting a friend request, run `supabase/fix_social_code.sql`. New installations already include the corrected function in `cards_social.sql`. The fix replaces the function without changing saved friends or games.
+
+### Multiplayer UNO
+
+Run `supabase/uno_multiplayer.sql` after `cards_social.sql` for a new installation. Existing installations that ran the earlier multiplayer script can run `supabase/uno_waiting_leave.sql` to enable leaving the waiting room. The multiplayer script already includes that function update. The room supports 2–6 players and validates turns on the server. Notifications and vibration require an open application; browser and device support for vibration varies.

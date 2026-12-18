@@ -5,7 +5,7 @@ const arrows={left:'←',right:'→',jump:'↑'};
 export function careRoom(kind,petMarkup,weather){
  const p=carePlans[kind],theme={bath:'bath',feed:'kitchen',play:'playroom'}[kind];
  return '<section class="room-stage room-'+theme+' care-room">'+
- '<div class="room-toolbar"><span class="room-label">'+p.title+'</span><span class="room-weather">'+weather+'</span><div><button data-do="roomShop">🛍️ Toko</button><button data-page="nearby">🏘️ Desa</button><button data-page="journal">📖 Kenangan</button></div></div>'+
+ '<div class="room-toolbar"><span class="room-label">'+p.title+'</span><span class="room-weather">'+weather+'</span><div><button data-do="roomShop">🛍️ Toko</button><button data-page="friends">👥 Teman</button><button data-page="journal">📖 Kenangan</button></div></div>'+
  '<button class="room-arrow prev" data-room-step="-1" aria-label="Ruang sebelumnya">‹</button><button class="room-arrow next" data-room-step="1" aria-label="Ruang berikutnya">›</button>'+
  careMarkup(kind,petMarkup)+
  (kind==='play'?'<div class="care-room-links"><button data-page="games">🎮 Game Center</button><button data-page="explore">✧ Ekspedisi</button><button data-page="dashboard">Aktivitas & misi</button></div>':'')+'</section>';

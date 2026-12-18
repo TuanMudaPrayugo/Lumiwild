@@ -114,3 +114,6 @@ The shared Ekspedisi catalogue also opens Adventure League, UNO & Domino, and Te
 
 ### Friend invitations
 Use Desa or the notification bell to open Teman. Send a friend request by ID or from Taman Teman. After acceptance, the friend appears in the saved list. Choose UNO or Domino, then Undang teman. The recipient can accept or decline from the notification bell. In-app notifications refresh while the app is open and visible.
+
+### Multiplayer UNO
+Invite up to five accepted friends to a room for 2–6 players. Invitees receive an in-app notification and join the waiting room. The host starts when at least two players have joined. Turn indicators and a victory celebration appear at the table. Turn vibration uses the browser's vibration API when supported and permitted. The Teman menu replaces Desa in navigation.
