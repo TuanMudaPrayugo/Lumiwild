@@ -592,3 +592,13 @@ body.habitat-home .care-home{display:flex;align-items:center;justify-content:cen
 .card-preview .uno-oval b{font-size:25px}.card-preview .uno-corner{font-size:10px}
 .card-preview-domino{background:radial-gradient(ellipse at center,#c9b887,#557a58);gap:5px}
 .card-preview .pip-half{width:28px;height:28px}
+.inbox-button{position:relative}
+.inbox-count{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;border-radius:12px;background:#c54737;color:white;font-size:10px;line-height:18px;font-weight:800;box-shadow:0 0 0 2px #f7f8ec}
+.inbox-count[hidden]{display:none}
+.social-entry{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid #dce6d7}
+.social-entry>div:nth-child(2){flex:1;min-width:100px}
+.social-entry small{display:block;color:#657767;font-size:12px;margin-top:3px}
+.social-icon{display:grid;place-items:center;width:38px;height:38px;background:#e1edd8;border-radius:50%;font-size:20px}
+.center-social{margin-bottom:14px}
+.social-empty,.invite-context{background:#edf2df;padding:10px;border-radius:10px;margin:8px 0}
+.toast{z-index:1100!important}

@@ -111,3 +111,6 @@ Open **Teman** to copy your friend ID, send or answer requests, and invite accep
 For a new Supabase project, run `supabase/schema.sql`, `supabase/nearby.sql`, `supabase/relay.sql`, then `supabase/cards_social.sql` once in that order. Existing installations with the first three scripts only need the last script. See [setup](docs/SETUP_SUPABASE.md). Do not rerun these scripts on an existing database.
 
 The shared Ekspedisi catalogue also opens Adventure League, UNO & Domino, and Teman. Card tables use a dedicated full-screen layout with colored UNO faces and pip-based domino tiles. For a new database, run `supabase/card_board_view.sql` after `supabase/cards_social.sql` to display the public domino chain.
+
+### Friend invitations
+Use Desa or the notification bell to open Teman. Send a friend request by ID or from Taman Teman. After acceptance, the friend appears in the saved list. Choose UNO or Domino, then Undang teman. The recipient can accept or decline from the notification bell. In-app notifications refresh while the app is open and visible.
