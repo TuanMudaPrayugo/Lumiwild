@@ -47,7 +47,9 @@ A separate original endless restoration runner. Enter from Habitat or Ekspedisi:
 - Difficulty increases across five distance bands. Speed rises, obstacle spacing shrinks, and advanced routes combine roots, low branches and thorn barriers while retaining a readable reward trail.
 - Runs contain leaf coins, rare diamonds and shield pickups alongside light seeds. Collected coins and up to three diamonds are paid into the regular game economy when the run is claimed.
 - Wind boosts, moving procedural scenery, four habitats revealed by restoration, speed that increases with distance, pause/resume, fullscreen, personal records, XP/coins/actual garden seeds awarded only after completion and claim.
-- The score and regular economy are client-side; the game is not a competitive server-verified leaderboard. Cloud sync uses existing save state; no database migration. Existing active runner sessions migrate to the new gesture layout while preserving progress. No third-party game artwork, names, levels, audio or characters are used.
+- The regular economy remains part of the cloud save. Signed-in players can publish their weekly best score to a friend-only leaderboard. Scores are input-validated but originate from the client, so the leaderboard is social rather than an anti-cheat competitive ranking. Existing active runner sessions migrate without losing progress. No third-party game artwork, names, levels, audio or characters are used.
+- Magnet flowers attract nearby lane rewards for eight seconds. A daily distance mission rotates between 300, 500 and 700 metres and awards coins, XP and one diamond.
+- Achievement cosmetics include three original hoverboards and three accessory states. Local weather adds rain puddles or snowdrifts, while local day, sunset and night alter the trail atmosphere.
 
 ## Version 3: living world
 

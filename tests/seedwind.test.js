@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createRunner,stepRunner,runnerSwipe,runnerCommand,upgradeRunner,RUNNER_LANES,runnerSpeed,runnerBiome,runnerDifficulty,finishRunner,runnerReward,runnerScore,RUNNER_LOOKAHEAD} from '../src/game/seedwind.js';
-import {fresh,action,level,validSave} from '../src/engine.js';
+import {fresh,advance,action,level,validSave} from '../src/engine.js';
+import {runnerPage} from '../src/ui/seedwindView.js';
 const now=Date.parse('2026-12-18T07:00:00Z');
 function simulate(r,predicate,control=()=>({commands:[]}),max=3000){
  for(let i=0;i<max&&!predicate(r)&&!r.done;i++)stepRunner(r,control(r),.05);
@@ -36,12 +37,28 @@ test('jump automatically glides, landing recharges wind and swipe down cancels f
  r.glide=.1;r.objects=[{kind:'wind',at:r.distance+.5,x:r.x}];stepRunner(r,{},.1);assert.equal(r.glide,1);assert(r.boost>0);
 });
 test('legacy active save upgrades without losing earned rewards or distance',()=>{
- const r=createRunner(1,now);r.version=1;delete r.lane;delete r.slide;delete r.runCoins;delete r.diamonds;r.x=.48;r.distance=123;r.collected=18;r.groves=4;r.objects=[{at:130,x:-.48,kind:'seed'}];upgradeRunner(r);assert.equal(r.version,3);assert.equal(r.lane,2);assert.equal(r.x,.66);assert.equal(r.objects[0].x,-.66);assert.equal(r.groves,4);assert.equal(r.collected,18);assert.equal(r.distance,123);assert.equal(r.runCoins,0);assert.equal(r.diamonds,0);
+ const r=createRunner(1,now);r.version=1;delete r.lane;delete r.slide;delete r.runCoins;delete r.diamonds;r.x=.48;r.distance=123;r.collected=18;r.groves=4;r.objects=[{at:130,x:-.48,kind:'seed'}];upgradeRunner(r);assert.equal(r.version,4);assert.equal(r.lane,2);assert.equal(r.x,.66);assert.equal(r.objects[0].x,-.66);assert.equal(r.groves,4);assert.equal(r.collected,18);assert.equal(r.distance,123);assert.equal(r.runCoins,0);assert.equal(r.diamonds,0);assert.deepEqual(r.style,{board:'leaf',outfit:'none'});
 });
 test('distance raises difficulty and pickups include coins, diamonds and protection',()=>{
  const r=createRunner(9,now);assert.equal(runnerDifficulty(r).tier,0);r.distance=700;assert.equal(runnerDifficulty(r).tier,3);assert(runnerSpeed(r)>runnerSpeed(createRunner(9,now)));
  r.distance=0;r.objects=[{kind:'coin',at:1,x:0},{kind:'diamond',at:2,x:0},{kind:'shield',at:3,x:0}];r.lives=2;
  simulate(r,s=>s.distance>=3.2);assert.equal(r.runCoins,1);assert.equal(r.diamonds,1);assert.equal(r.shields,1);assert.equal(r.lives,3);
+});
+test('magnet pulls rewards from other lanes and weather creates its own obstacle',()=>{
+ const r=createRunner(9,now,{weather:'rain',moment:'night'});r.objects=[{kind:'magnet',at:1,x:0},{kind:'coin',at:2,x:.66},{kind:'diamond',at:3,x:-.66},{kind:'seed',at:4,x:.66}];
+ simulate(r,s=>s.distance>=4.2);assert.equal(r.magnets,1);assert.equal(r.runCoins,1);assert.equal(r.diamonds,1);assert.equal(r.collected,1);assert(r.magnet>0);assert.deepEqual(r.environment,{weather:'rain',moment:'night'});
+ const generated=createRunner(3,now,{weather:'rain',moment:'day'});assert(generated.objects.some(o=>o.kind==='puddle'));
+});
+test('daily distance mission resets, pays once and cosmetics require achievements',()=>{
+ const s=fresh(now);s.runnerDaily.best=800;action(s,'runnerDailyClaim',null,now);assert.equal(s.runnerDaily.claimed,true);assert.equal(s.gems,6);assert.throws(()=>action(s,'runnerDailyClaim',null,now));
+ s.runnerRecord={distance:1000,score:3000,groves:6};action(s,'runnerCosmetic',{category:'board',value:'aurora'},now+1);action(s,'runnerCosmetic',{category:'outfit',value:'crown'},now+2);assert.deepEqual(s.runnerStyle,{board:'aurora',outfit:'crown'});
+ const locked=fresh(now);assert.throws(()=>action(locked,'runnerCosmetic',{category:'board',value:'aurora'},now));
+ advance(s,now+86400000);assert.equal(s.runnerDaily.claimed,false);assert.equal(s.runnerDaily.best,0);
+});
+test('runner lobby explains missions, cosmetics and friend ranking',()=>{
+ const s=fresh(now);s.runnerRecord={distance:1000,score:3000,groves:6};advance(s,now);
+ const html=runnerPage(s,{user:true,data:{players:[{name:'Dorami',score:3210,distance:880,me:true}]}});
+ assert.match(html,/Misi jarak hari ini/);assert.match(html,/Papan Aurora/);assert.match(html,/Mahkota Rimba/);assert.match(html,/Peringkat teman/);assert.match(html,/Dorami/);
 });
 test('restoring successive groves changes the biome and replenishes protection',()=>{
  const r=createRunner(77,now);r.distance=0;r.lives=1;r.carried=9;r.objects=[1,2,3].map(at=>({kind:'grove',at,x:0,width:.38}));

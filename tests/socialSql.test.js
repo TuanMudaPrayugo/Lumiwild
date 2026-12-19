@@ -10,3 +10,9 @@ test('friend-code lookups distinguish PL/pgSQL variables from columns',()=>{
   assert.doesNotMatch(sql,/where code=upper/);
  }
 });
+test('runner leaderboard exposes only an authenticated RPC',()=>{
+ const sql=readFileSync(new URL('../supabase/runner_leaderboard.sql',import.meta.url),'utf8');
+ assert.match(sql,/auth\.uid\(\)/);assert.match(sql,/status='accepted'/);assert.match(sql,/revoke all on lumiwild_private\.runner_scores from public,anon,authenticated/);
+ assert.match(sql,/revoke all on function public\.lumiwild_runner\(text,jsonb\) from public,anon,authenticated/);
+ assert.match(sql,/grant execute on function public\.lumiwild_runner\(text,jsonb\) to authenticated/);
+});

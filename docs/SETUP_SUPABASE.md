@@ -64,3 +64,7 @@ Run `supabase/uno_reconnect_timer.sql` once after `uno_multiplayer.sql`. It adds
 ### Public UNO matchmaking
 
 Run `supabase/uno_pvp_levels.sql` once after `uno_reconnect_timer.sql`. Public matches pair two authenticated players who selected the same level. Easy, medium and hard allow 90, 60 and 30 seconds per turn respectively. Waiting searches expire after five minutes. Friend rooms remain separate.
+
+### Seedwind friend leaderboard
+
+Run `supabase/runner_leaderboard.sql` after `cards_social.sql`. The private score table has no direct client grants. Authenticated clients use `lumiwild_runner` to submit their current weekly best and read a leaderboard containing only themselves and accepted friends. Anonymous users continue to play Seedwind locally without a leaderboard.
